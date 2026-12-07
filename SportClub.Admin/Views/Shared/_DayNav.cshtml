@@ -1,0 +1,10 @@
+@* The day a page shows, in the page header: back a day, the day, on a day, and today (the page's
+   script fills it from ?date= and moves it: js/components/dayNav.js). *@
+<div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="btn-group" role="group" aria-label="@T["day.nav"]">
+        <a class="btn btn-icon" data-day-step="-1" aria-label="@T["day.previous"]"><i class="ti ti-chevron-left icon" aria-hidden="true"></i></a>
+        <a class="btn" data-day-today>@T["day.today"]</a>
+        <a class="btn btn-icon" data-day-step="1" aria-label="@T["day.next"]"><i class="ti ti-chevron-right icon" aria-hidden="true"></i></a>
+    </div>
+    <input type="date" class="form-control w-auto" data-day-input aria-label="@T["day.choose"]" />
+</div>

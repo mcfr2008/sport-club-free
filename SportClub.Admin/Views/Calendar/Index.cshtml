@@ -1,0 +1,125 @@
+@{
+    ViewData["Title"] = T["calendar.title"];
+}
+@* A day of the venue: a column per field, what holds it and when (bookings, matches, blocks;
+   docs/API.md §7). A booking or match opens its page; a free part opens a new booking there. An
+   ADMIN closes a field (checking what it would hit first) and opens a block again by clicking it
+   (A28). js/pages/calendar.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-md">
+                <h1 class="page-title">@T["calendar.title"]</h1>
+                <div class="text-secondary mt-1" id="calendar-date"></div>
+            </div>
+            <div class="col-auto"><partial name="_DayNav" /></div>
+            <div class="col-auto" data-admin>
+                <button type="button" class="btn" id="calendar-block"><i class="ti ti-barrier-block icon" aria-hidden="true"></i>@T["block.button"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="calendar-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <div class="alert alert-success d-none" role="status" id="calendar-done">
+            <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                @* Tabler's legend (legend.html); the entries take the same colours (bg-*-lt). *@
+                <div class="legend-list mb-3" aria-hidden="true">
+                    <span class="legend legend-blue"><span class="legend-dot"></span>@T["calendar.legend.BOOKING"]</span>
+                    <span class="legend legend-blue legend-held"><span class="legend-dot"></span>@T["calendar.legend.HELD"]</span>
+                    <span class="legend legend-primary"><span class="legend-dot"></span>@T["calendar.legend.MATCH"]</span>
+                    <span class="legend legend-purple"><span class="legend-dot"></span>@T["calendar.legend.EVENT_BLOCK"]</span>
+                    <span class="legend legend-orange"><span class="legend-dot"></span>@T["calendar.legend.MAINTENANCE"]</span>
+                </div>
+                <div class="cal-scroll">
+                    <div class="cal-grid" id="calendar-grid">
+                        <div class="cal-axis" id="calendar-axis"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-block-body">
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label class="form-label required" for="block-field">@T["booking.field"]</label>
+            <select class="form-select" id="block-field"></select>
+            <div class="form-hint">@T["block.fieldHint"]</div>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="block-type">@T["block.type"]</label>
+            <select class="form-select" id="block-type">
+                <option value="MAINTENANCE">@T["calendar.legend.MAINTENANCE"]</option>
+                <option value="EVENT_BLOCK">@T["calendar.legend.EVENT_BLOCK"]</option>
+            </select>
+        </div>
+        @* Every input says what it is: a date and a time each, start then end. *@
+        <div class="col-6">
+            <label class="form-label required" for="block-start-date">@T["block.fromDate"]</label>
+            <input type="date" class="form-control" id="block-start-date" required />
+        </div>
+        <div class="col-6">
+            <label class="form-label required" for="block-start-time">@T["block.fromTime"]</label>
+            <input type="time" class="form-control" id="block-start-time" step="1800" value="08:00" required />
+        </div>
+        <div class="col-6">
+            <label class="form-label required" for="block-end-date">@T["block.toDate"]</label>
+            <input type="date" class="form-control" id="block-end-date" required />
+        </div>
+        <div class="col-6">
+            <label class="form-label required" for="block-end-time">@T["block.toTimeShort"]</label>
+            <input type="time" class="form-control" id="block-end-time" step="1800" value="12:00" required />
+            <div class="form-hint">@T["block.midnightHint"]</div>
+        </div>
+        <div class="col-12">
+            <label class="form-label required" for="block-title">@T["block.title"]</label>
+            <input type="text" class="form-control" id="block-title" maxlength="150" required />
+        </div>
+        <div class="col-12">
+            <button type="button" class="btn btn-sm" id="block-check"><i class="ti ti-eye icon" aria-hidden="true"></i>@T["block.check"]</button>
+            <p class="small mt-2 mb-1" id="block-result"></p>
+            <ul class="small mb-0" id="block-conflicts"></ul>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-release-body">
+    <p class="mb-0" data-field="text"></p>
+</template>
+
+<template id="tpl-cal-hour">
+    <div class="cal-hour tabular"></div>
+</template>
+
+<template id="tpl-cal-column">
+    <div class="cal-column">
+        <div class="cal-column-head">
+            <div class="fw-bold" data-field="code"></div>
+            <div class="text-secondary small text-truncate" data-field="name"></div>
+        </div>
+        <div class="cal-column-body" data-field="body"></div>
+    </div>
+</template>
+
+<template id="tpl-cal-item">
+    <a class="cal-item">
+        <span class="cal-item-time tabular" data-field="time"></span>
+        <span class="cal-item-title" data-field="title"></span>
+    </a>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/calendar.js" asp-append-version="true"></script>
+}

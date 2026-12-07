@@ -1,0 +1,25 @@
+@* Tabler's danger modal (modals.html, "Are you sure?") for a step that can't be undone: cancelling a
+   booking, withdrawing a team. js/components/dangerModal.js fills it and shows what the API says
+   when it refuses. *@
+<div class="modal modal-blur fade" id="danger-modal" tabindex="-1" aria-labelledby="danger-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T["danger.close"]"></button>
+            <div class="modal-status bg-danger"></div>
+            <div class="modal-body text-center py-4">
+                <i class="ti ti-alert-triangle icon mb-2 text-danger icon-lg" aria-hidden="true"></i>
+                <h3 id="danger-modal-title" data-field="title"></h3>
+                <div class="text-secondary" data-field="text"></div>
+                <div class="alert alert-danger text-start mt-3 mb-0 d-none" role="alert" data-field="error"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="w-100">
+                    <div class="row">
+                        <div class="col"><button type="button" class="btn w-100" data-bs-dismiss="modal" data-field="no"></button></div>
+                        <div class="col"><button type="button" class="btn btn-danger w-100" data-field="yes"></button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

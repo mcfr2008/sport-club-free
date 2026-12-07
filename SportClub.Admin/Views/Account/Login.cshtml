@@ -1,0 +1,63 @@
+@{
+    ViewData["Title"] = T["login.title"];
+    Layout = "_LayoutAuth";
+}
+@* Tabler's sign-in-illustration.html, with Tabler's boy-with-key (A55) beside the form from lg up:
+   the form posts to SportClub.Api's /auth/login from js/pages/login.js. Left out what the API
+   has no support for here: forgot password, "remember me", social login, sign up. *@
+<main class="page page-center" id="content">
+    <div class="container py-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg">
+                <div class="container-tight">
+                    <div class="text-center mb-4">
+                        @* The back office's logo (A54, js/components/brand.js) in place of the trophy (A62) when there is one. *@
+                        <span class="avatar avatar-lg bg-primary text-primary-fg" aria-hidden="true" data-venue-icon><i class="ti ti-trophy icon"></i></span>
+                        <img class="venue-logo venue-logo-lg" alt="" data-venue-logo hidden />
+                        <div class="h3 mt-2 mb-0" data-venue-name>@T["app.name"]</div>
+                        <div class="text-secondary">@T["app.backOffice"]</div>
+                    </div>
+                    <div class="card card-md">
+                        <div class="card-body">
+                            <h1 class="h2 text-center mb-4">@T["login.title"]</h1>
+                            <div class="alert alert-success d-none" role="status" id="signin-changed">@T["password.changed"]</div>
+                            <div class="alert alert-danger d-none" role="alert" id="signin-error">
+                                <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+                                <div data-field="message"></div>
+                            </div>
+                            <form id="signin-form" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label" for="signin-login">@T["login.login"]</label>
+                                    <input type="text" class="form-control" id="signin-login" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label" for="signin-password">@T["login.password"]</label>
+                                    <input type="password" class="form-control" id="signin-password" autocomplete="current-password" required />
+                                </div>
+                                <div class="form-footer">
+                                    <button type="submit" class="btn btn-primary w-100" id="signin-submit">@T["login.submit"]</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="text-center text-secondary mt-3">
+                        @foreach (var other in T.OtherLanguages)
+                        {
+                            <a href="#" data-language="@other" lang="@other">
+                                <span class="flag flag-xs flag-country-@ViewText.FlagOf(other) me-1" aria-hidden="true"></span>@T[$"language.name.{other}"]
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg d-none d-lg-block text-center">
+                <i class="ti ti-ball-football icon text-primary" aria-hidden="true" style="font-size: 8rem"></i>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/authLayout.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/pages/login.js" asp-append-version="true"></script>
+}

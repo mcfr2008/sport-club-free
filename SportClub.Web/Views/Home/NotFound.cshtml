@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = T["error.notFound"];
+}
+<main id="content" class="page page-center">
+    <div class="container-tight py-4">
+        <div class="empty">
+            <div class="empty-img"><i class="ti ti-search icon text-secondary" aria-hidden="true"></i></div>
+            <p class="empty-title">@T["error.notFound"]</p>
+            <p class="empty-subtitle text-secondary">@T["error.notFoundText"]</p>
+            <div class="empty-action">
+                <a href="/" class="btn btn-primary">
+                    <i class="ti ti-arrow-left icon" aria-hidden="true"></i>
+                    @T["error.home"]
+                </a>
+            </div>
+        </div>
+    </div>
+</main>

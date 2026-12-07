@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = T["venues.title"];
+}
+@* The branches (A65; the owner): every venue, which one this browser works on, and a new one (code,
+   name, time zone) to set up on the other settings pages; closing one and opening it again (A68).
+   Who works where is set on /Users. On a phone the code and time zone go, so the buttons fit.
+   js/pages/settingsVenues.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <h1 class="page-title">@T["settings.title"]</h1>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="row g-3 g-lg-4">
+            <div class="col-12 col-lg-3">
+                <partial name="_SettingsNav" />
+            </div>
+            <div class="col-12 col-lg-9">
+                <div class="alert alert-info" role="status" id="venues-owner-only" hidden>@T["venues.ownerOnly"]</div>
+                <div class="alert alert-danger d-none" role="alert" id="settings-error">
+                    <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+                    <div data-field="message"></div>
+                </div>
+                <div class="alert alert-success d-none" role="status" id="settings-done">
+                    <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+                    <div>
+                        <div data-field="message"></div>
+                        <a class="alert-link" href="/Settings/Fields" data-field="next" hidden>@T["venues.setUp"]</a>
+                    </div>
+                </div>
+
+                <section class="card" aria-labelledby="venues-title" data-owner>
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="venues-title">@T["venues.title"]</h2>
+                            <p class="card-subtitle">@T["venues.hint"]</p>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" class="btn btn-primary" id="venue-new"><i class="ti ti-plus icon" aria-hidden="true"></i>@T["venues.new"]</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>@T["venues.name"]</th>
+                                    <th class="d-none d-md-table-cell">@T["venues.code"]</th>
+                                    <th class="d-none d-md-table-cell">@T["venues.timeZone"]</th>
+                                    <th class="w-1"><span class="visually-hidden">@T["common.actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="venue-rows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-venue-row">
+    <tr>
+        <td class="text-cell">
+            <span class="fw-medium" data-field="name"></span>
+            <span class="badge bg-primary-lt ms-1" data-field="current" hidden>@T["venues.current"]</span>
+            <span class="badge bg-secondary-lt ms-1" data-field="closed" hidden>@T["venues.closedBadge"]</span>
+        </td>
+        <td class="text-secondary d-none d-md-table-cell" data-field="code"></td>
+        <td class="text-secondary text-nowrap d-none d-md-table-cell" data-field="timeZone"></td>
+        <td>
+            <div class="btn-list flex-md-nowrap justify-content-end">
+                <button type="button" class="btn btn-sm text-nowrap" data-action="work"><i class="ti ti-arrows-exchange icon" aria-hidden="true"></i>@T["venues.workHere"]</button>
+                <button type="button" class="btn btn-sm btn-ghost-danger text-nowrap" data-action="close"><i class="ti ti-building-off icon" aria-hidden="true"></i>@T["venues.close"]</button>
+                <button type="button" class="btn btn-sm text-nowrap" data-action="reopen" hidden><i class="ti ti-building-store icon" aria-hidden="true"></i>@T["venues.reopen"]</button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<template id="tpl-venue-body">
+    <div class="row g-3">
+        <div class="col-sm-8">
+            <label class="form-label required" for="venue-name">@T["venues.name"]</label>
+            <input type="text" class="form-control" id="venue-name" maxlength="200" required />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label required" for="venue-code">@T["venues.code"]</label>
+            <input type="text" class="form-control text-uppercase" id="venue-code" maxlength="20" pattern="[A-Za-z0-9_-]+" autocapitalize="characters" spellcheck="false" required />
+        </div>
+        <div class="col-12">
+            <label class="form-label required" for="venue-time-zone">@T["venues.timeZone"]</label>
+            <input type="text" class="form-control" id="venue-time-zone" value="Asia/Bangkok" maxlength="64" spellcheck="false" required />
+            <div class="form-hint">@T["venues.timeZoneHint"]</div>
+        </div>
+        <div class="col-12"><div class="form-hint mt-0">@T["venues.newHint"]</div></div>
+    </div>
+</template>
+
+<template id="tpl-venue-close-body">
+    <p>@T["venues.closeBody"]</p>
+    <p class="text-secondary mb-0">@T["venues.closeRule"]</p>
+</template>
+
+<template id="tpl-venue-reopen-body">
+    <p class="mb-0">@T["venues.reopenBody"]</p>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/settingsVenues.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = T["book.title"];
+}
+@* Booking a field (docs/SPEC.md A37), phone first: a day, a field, a start from its free 30-minute
+   units, a length of free units in a row (from the venue's shortest), then the price and how to
+   pay. Choosing needs no login; booking does (the choice comes back in the address).
+   ?reschedule=<booking id> moves one of the customer's bookings (A39): its own time counts as
+   free, no payment or promo code, and the summary says what goes back or is left to pay.
+   js/pages/book.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <h1 class="page-title" id="book-heading">@T["book.title"]</h1>
+        <div class="text-secondary mt-1" id="book-hint">@T["book.hint"]</div>
+        <div class="fw-medium mt-1" id="book-from" hidden></div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="book-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <a class="btn" href="/Bookings" id="book-back" hidden><i class="ti ti-arrow-left icon" aria-hidden="true"></i>@T["nav.myBookings"]</a>
+        <form id="book-form" novalidate>
+            <div class="row row-cards">
+                <div class="col-lg-7">
+                    <section class="card" aria-labelledby="book-when-title">
+                        <div class="card-header"><h2 class="card-title" id="book-when-title">@T["book.when"]</h2></div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <div class="form-label">@T["book.day"]</div>
+                                <div class="form-selectgroup d-flex flex-nowrap overflow-x-auto pb-1" id="book-days" role="radiogroup" aria-label="@T["book.day"]"></div>
+                                <div class="d-flex align-items-center gap-2 mt-2">
+                                    <label class="text-secondary small text-nowrap" for="book-date">@T["book.otherDay"]</label>
+                                    <input type="date" class="form-control form-control-sm w-auto" id="book-date" />
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="form-label">@T["book.field"]</div>
+                                <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-sm-row flex-wrap" id="book-fields"></div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="form-label">@T["book.start"]</div>
+                                <div class="form-selectgroup form-selectgroup-pills" id="book-starts"></div>
+                                <p class="text-secondary small mb-0 mt-2" id="book-starts-note" aria-live="polite"></p>
+                            </div>
+                            <div>
+                                <div class="form-label">@T["book.length"]</div>
+                                <div class="form-selectgroup form-selectgroup-pills" id="book-lengths"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-5">
+                    <section class="card sticky-lg-top" aria-labelledby="book-price-title">
+                        <div class="card-header"><h2 class="card-title" id="book-price-title">@T["book.summary"]</h2></div>
+                        <div class="card-body">
+                            <p class="fw-medium mb-2" id="book-chosen">@T["book.chooseFirst"]</p>
+                            <table class="table table-sm table-borderless tabular mb-2">
+                                <tbody id="book-lines"></tbody>
+                                <tfoot id="book-totals" hidden>
+                                    <tr class="border-top"><td class="fw-bold">@T["book.total"]</td><td class="text-end fw-bold" data-field="total"></td></tr>
+                                </tfoot>
+                            </table>
+
+                            <p class="mb-0" id="book-move-money" hidden></p>
+                            <div id="book-new-only">
+                                <div class="form-label mt-3">@T["book.pay"]</div>
+                                <p class="text-secondary small">@T["book.payAtVenueHint"]</p>
+                                <p class="small mt-2 mb-0" id="book-required"></p>
+                            </div>
+                            <p class="text-secondary small mt-3 mb-0" id="book-policy"></p>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary w-100" id="book-submit" disabled>
+                                <i class="ti ti-check icon" aria-hidden="true"></i><span data-field="label">@T["book.submit"]</span>
+                            </button>
+                            <p class="text-secondary small text-center mt-2 mb-0" id="book-login-note" hidden>@T["book.loginNote"]</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<template id="tpl-day">
+    <label class="form-selectgroup-item flex-shrink-0">
+        <input type="radio" name="book-day" class="form-selectgroup-input" />
+        <span class="form-selectgroup-label text-center">
+            <span class="small text-secondary d-block" data-field="weekday"></span>
+            <span class="fw-bold text-nowrap" data-field="date"></span>
+        </span>
+    </label>
+</template>
+
+<template id="tpl-field-choice">
+    <label class="form-selectgroup-item flex-fill">
+        <input type="radio" name="book-field" class="form-selectgroup-input" />
+        <span class="form-selectgroup-label d-flex align-items-center gap-2 p-3">
+            <span class="form-selectgroup-check"></span>
+            <span class="text-start">
+                <span class="fw-medium d-block" data-field="name"></span>
+                <span class="text-secondary small" data-field="meta"></span>
+            </span>
+        </span>
+    </label>
+</template>
+
+<template id="tpl-pill">
+    <label class="form-selectgroup-item">
+        <input type="radio" class="form-selectgroup-input" />
+        <span class="form-selectgroup-label tabular" data-field="label"></span>
+    </label>
+</template>
+
+<template id="tpl-line">
+    <tr><td data-field="description"></td><td class="text-end text-nowrap" data-field="amount"></td></tr>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/book.js" asp-append-version="true"></script>
+}

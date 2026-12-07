@@ -1,0 +1,146 @@
+@{
+    ViewData["Title"] = T["reports.title"];
+}
+@* Revenue by the day money came in or went out, and how much the fields were used, over a range
+   of days (docs/API.md §8.2, A12). ADMIN only: staff read that it is so. Each chart has its table.
+   js/pages/reports.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-3 align-items-end">
+            <div class="col">
+                <h1 class="page-title">@T["reports.title"]</h1>
+            </div>
+            <div class="col-auto" data-admin>
+                <form class="d-flex flex-wrap align-items-end gap-2" id="reports-range">
+                    <div class="btn-group" role="group" aria-label="@T["reports.presets"]">
+                        <button type="button" class="btn" data-preset="7">@T["reports.last7"]</button>
+                        <button type="button" class="btn" data-preset="month">@T["reports.thisMonth"]</button>
+                        <button type="button" class="btn" data-preset="previous">@T["reports.lastMonth"]</button>
+                    </div>
+                    <div>
+                        <label class="form-label small mb-1" for="reports-from">@T["reports.from"]</label>
+                        <input type="date" class="form-control" id="reports-from" required />
+                    </div>
+                    <div>
+                        <label class="form-label small mb-1" for="reports-to">@T["reports.to"]</label>
+                        <input type="date" class="form-control" id="reports-to" required />
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-info" role="status" data-staff-only>@T["reports.adminOnly"]</div>
+        <div class="alert alert-danger d-none" role="alert" id="reports-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+
+        <div class="row row-cards" data-admin>
+            <div class="col-12">
+                <section class="card" aria-labelledby="revenue-title">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="revenue-title">@T["reports.revenue"]</h2>
+                            <p class="card-subtitle">@T["reports.revenueHint"]</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="datagrid mb-4" id="revenue-total">
+                            <div class="datagrid-item"><div class="datagrid-title">@T["reports.net"]</div><div class="datagrid-content fw-bold tabular" data-field="net">–</div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["reports.gross"]</div><div class="datagrid-content tabular" data-field="gross">–</div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["reports.refunds"]</div><div class="datagrid-content tabular" data-field="refunds">–</div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["reports.payments"]</div><div class="datagrid-content tabular" data-field="payments">–</div></div>
+                        </div>
+                        <h3 class="h4 text-secondary mb-2">@T["reports.netByDay"]</h3>
+                        <div id="revenue-chart" class="position-relative" role="img"></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter tabular">
+                            <caption class="visually-hidden">@T["reports.byField"]</caption>
+                            <thead>
+                                <tr>
+                                    <th>@T["reports.byField"]</th>
+                                    <th class="text-end">@T["reports.payments"]</th>
+                                    <th class="text-end">@T["reports.gross"]</th>
+                                    <th class="text-end">@T["reports.refunds"]</th>
+                                    <th class="text-end">@T["reports.net"]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenue-rows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12">
+                <section class="card" aria-labelledby="use-title">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title" id="use-title">@T["reports.utilization"]</h2>
+                            <p class="card-subtitle">@T["reports.utilizationHint"]</p>
+                        </div>
+                        <div class="card-actions fw-bold tabular" id="use-total"></div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter tabular">
+                            <thead>
+                                <tr>
+                                    <th class="w-50">@T["booking.field"]</th>
+                                    <th class="text-end">@T["reports.openHours"]</th>
+                                    <th class="text-end">@T["reports.bookedHours"]</th>
+                                    <th class="text-end">@T["reports.blockedHours"]</th>
+                                    <th class="text-end">@T["reports.rate"]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="use-rows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-revenue-row">
+    <tr>
+        <td class="text-cell" data-field="label"></td>
+        <td class="text-end" data-field="payments"></td>
+        <td class="text-end" data-field="gross"></td>
+        <td class="text-end" data-field="refunds"></td>
+        <td class="text-end fw-medium" data-field="net"></td>
+    </tr>
+</template>
+
+<template id="tpl-use-row">
+    <tr>
+        @* Tabler's progressbg (tables.html): the field's name over a bar as long as its rate. *@
+        <td class="text-cell">
+            <div class="progressbg">
+                <div class="progress progressbg-progress">
+                    <div class="progress-bar bg-primary-lt" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-field="bar"></div>
+                </div>
+                <div class="progressbg-text" data-field="label"></div>
+            </div>
+        </td>
+        <td class="text-end" data-field="open"></td>
+        <td class="text-end" data-field="booked"></td>
+        <td class="text-end" data-field="blocked"></td>
+        <td class="text-end fw-medium" data-field="rate"></td>
+    </tr>
+</template>
+
+@* ApexCharts, as Tabler's chart pages (A57): its stylesheet and Tabler's styles for it, then the library. *@
+@section Styles {
+    <link href="~/lib/apexcharts/apexcharts.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/lib/tabler/css/tabler-vendors.min.css" rel="stylesheet" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/lib/apexcharts/apexcharts.min.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/pages/reports.js" asp-append-version="true"></script>
+}

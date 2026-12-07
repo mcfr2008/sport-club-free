@@ -1,0 +1,13 @@
+@* The login and no-access pages: no sidebar (from the ecosystem's Shared.Web/_LayoutAuth.cshtml). *@
+<!doctype html>
+<html lang="@T.Language" data-bs-theme="light">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="d-flex flex-column">
+    <script src="~/lib/tabler/js/tabler-theme.min.js" asp-append-version="true"></script>
+    @RenderBody()
+    <script src="~/lib/tabler/js/tabler.min.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

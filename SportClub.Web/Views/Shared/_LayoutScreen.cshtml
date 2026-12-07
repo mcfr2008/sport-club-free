@@ -1,0 +1,12 @@
+@* The TV at the venue: the whole screen, always dark (a room with the lights on still reads
+   light text on dark from across it, and a dark screen glares less), no menu. *@
+<!doctype html>
+<html lang="@T.Language" data-bs-theme="dark">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="screen">
+    @RenderBody()
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

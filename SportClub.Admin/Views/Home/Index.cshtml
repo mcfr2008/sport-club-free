@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = T["today.title"];
+}
+@* The counter's day: every booking that starts on the day, by time, with what is owed and what can
+   be done (check in, take cash, no-show). js/pages/today.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-md">
+                <h1 class="page-title">@T["today.title"]</h1>
+                <div class="text-secondary mt-1" id="today-date"></div>
+            </div>
+            <div class="col-auto">
+                <partial name="_DayNav" />
+            </div>
+            <div class="col-auto btn-list">
+                <a class="btn btn-primary" href="/Bookings/Create" id="today-new"><i class="ti ti-plus icon" aria-hidden="true"></i>@T["create.title"]</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="today-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <div class="alert alert-success d-none" role="status" id="today-done">
+            <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">@T["today.list"]</h2>
+                <div class="card-actions text-secondary small" id="today-summary"></div>
+            </div>
+            @* The table's toolbar (Tabler tables.html): a booking number read out at the counter. *@
+            <div class="card-body border-bottom py-3">
+                <form class="input-icon" id="today-search" role="search">
+                    <span class="input-icon-addon"><i class="ti ti-search icon" aria-hidden="true"></i></span>
+                    <input type="search" class="form-control" id="today-search-input" placeholder="@T["today.searchPlaceholder"]" aria-label="@T["today.search"]" autocomplete="off" />
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>@T["booking.time"]</th>
+                            <th>@T["booking.field"]</th>
+                            <th>@T["booking.customer"]</th>
+                            <th>@T["booking.status"]</th>
+                            <th class="text-end">@T["booking.paid"]</th>
+                            <th class="w-1"><span class="visually-hidden">@T["common.actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="today-rows">
+                        @for (var i = 0; i < 3; i++)
+                        {
+                            <tr class="placeholder-glow" aria-hidden="true">
+                                <td><span class="placeholder col-8"></span></td>
+                                <td><span class="placeholder col-6"></span></td>
+                                <td><span class="placeholder col-10"></span></td>
+                                <td><span class="placeholder col-6"></span></td>
+                                <td><span class="placeholder col-8"></span></td>
+                                <td></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body d-none" id="today-empty">
+                <div class="empty py-3">
+                    <div class="empty-img"><i class="ti ti-calendar icon text-secondary" aria-hidden="true"></i></div>
+                    <p class="empty-title">@T["today.empty"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-booking-row">
+    <tr>
+        <td class="text-nowrap tabular">
+            <span class="fw-medium" data-field="time"></span>
+        </td>
+        <td class="text-nowrap" data-field="field"></td>
+        <td class="text-cell">
+            <a class="fw-medium" data-field="link"></a>
+            <div class="text-secondary small" data-field="no"></div>
+        </td>
+        <td><span class="badge" data-field="status"></span></td>
+        <td class="text-end text-nowrap tabular">
+            <span data-field="paid"></span>
+            <div class="small text-danger" data-field="owed"></div>
+        </td>
+        <td>
+            <div class="btn-list flex-nowrap">
+                <button type="button" class="btn btn-primary btn-sm" data-action="check-in" hidden>
+                    <i class="ti ti-login icon" aria-hidden="true"></i>@T["booking.checkIn"]
+                </button>
+                <button type="button" class="btn btn-sm" data-action="cash" hidden>
+                    <i class="ti ti-cash icon" aria-hidden="true"></i>@T["booking.cash"]
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost-danger" data-action="no-show" hidden>
+                    <i class="ti ti-user-x icon" aria-hidden="true"></i>@T["booking.noShow"]
+                </button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<partial name="_BookingActionTemplates" />
+
+@section Scripts {
+    <script type="module" src="~/js/pages/today.js" asp-append-version="true"></script>
+}

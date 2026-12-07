@@ -1,0 +1,150 @@
+@{
+    ViewData["Title"] = T["settings.fields"];
+}
+@* The venue's fields (docs/API.md §3, A33; ADMIN): add or edit a field (a field can be part of a
+   bigger one: booking either blocks the other), close it, and its opening hours day by day.
+   js/pages/settingsFields.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col"><h1 class="page-title">@T["settings.title"]</h1></div>
+            <div class="col-auto" data-admin>
+                <button type="button" class="btn btn-primary" id="field-new"><i class="ti ti-plus icon" aria-hidden="true"></i>@T["settings.newField"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="row g-3 g-lg-4">
+            <div class="col-12 col-lg-3">
+                <partial name="_SettingsNav" />
+            </div>
+            <div class="col-12 col-lg-9">
+                <div class="alert alert-info" role="status" data-staff-only>@T["settings.adminOnly"]</div>
+                <div class="alert alert-danger d-none" role="alert" id="settings-error">
+                    <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+                    <div data-field="message"></div>
+                </div>
+                <div class="alert alert-success d-none" role="status" id="settings-done">
+                    <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+                    <div data-field="message"></div>
+                </div>
+
+                <div class="card" data-admin>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>@T["booking.field"]</th>
+                                    <th>@T["settings.fieldType"]</th>
+                                    <th>@T["settings.partOf"]</th>
+                                    <th>@T["settings.openingHours"]</th>
+                                    <th class="w-1"><span class="visually-hidden">@T["common.actions"]</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="field-rows"></tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer text-secondary small">@T["settings.fieldsNote"]</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-field-row">
+    <tr>
+        <td class="text-cell">
+            <span class="fw-bold" data-field="code"></span> <span data-field="name"></span>
+            <span class="badge bg-secondary-lt ms-1" data-field="closed" hidden>@T["users.inactive"]</span>
+        </td>
+        <td class="text-nowrap">
+            <span data-field="type"></span>
+            <div class="text-secondary small" data-field="surface"></div>
+        </td>
+        <td class="text-secondary" data-field="parent"></td>
+        <td class="small tabular" data-field="hours"></td>
+        <td>
+            <div class="btn-list flex-nowrap">
+                <button type="button" class="btn btn-sm" data-action="edit">@T["settings.edit"]</button>
+                <button type="button" class="btn btn-sm" data-action="hours"><i class="ti ti-clock icon" aria-hidden="true"></i>@T["settings.openingHours"]</button>
+                <button type="button" class="btn btn-sm btn-ghost-danger" data-action="close">@T["users.deactivate"]</button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<template id="tpl-hours-line">
+    <div data-field="line"></div>
+</template>
+
+<template id="tpl-field-body">
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label class="form-label required" for="field-code">@T["settings.code"]</label>
+            <input type="text" class="form-control" id="field-code" maxlength="20" pattern="[A-Za-z0-9_\-]{1,20}" autocapitalize="characters" required />
+        </div>
+        <div class="col-sm-8">
+            <label class="form-label required" for="field-name">@T["users.name"]</label>
+            <input type="text" class="form-control" id="field-name" maxlength="100" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" for="field-type">@T["settings.fieldType"]</label>
+            <select class="form-select" id="field-type"></select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" for="field-surface">@T["settings.surface"]</label>
+            <select class="form-select" id="field-surface"></select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="field-parent">@T["settings.partOf"]</label>
+            <select class="form-select" id="field-parent"></select>
+            <div class="form-hint">@T["settings.partOfHint"]</div>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="field-order">@T["settings.order"]</label>
+            <input type="number" class="form-control" id="field-order" min="0" max="999" />
+            <div class="form-hint">@T["settings.orderHint"]</div>
+        </div>
+        @* A yes / no setting has its own line, not a cell beside inputs. *@
+        <div class="col-12">
+            <label class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="field-indoor" />
+                <span class="form-check-label">@T["settings.indoor"]</span>
+            </label>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-hours-body">
+    <p class="text-secondary small" data-field="hint">@T["settings.hoursHint"]</p>
+    <div class="table-responsive">
+        <table class="table table-sm table-vcenter mb-0">
+            <thead>
+                <tr><th>@T["recurring.day"]</th><th>@T["settings.open"]</th><th>@T["settings.close"]</th><th>@T["settings.closedDay"]</th></tr>
+            </thead>
+            <tbody data-field="days"></tbody>
+        </table>
+    </div>
+    <button type="button" class="btn btn-sm mt-2" data-field="copy"><i class="ti ti-copy icon" aria-hidden="true"></i>@T["settings.copyMonday"]</button>
+</template>
+
+<template id="tpl-hours-day">
+    <tr>
+        <td class="text-nowrap" data-field="day"></td>
+        <td><input type="time" class="form-control form-control-sm" step="1800" data-field="open" required /></td>
+        <td><input type="time" class="form-control form-control-sm" step="1800" data-field="close" required /></td>
+        <td><label class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" data-field="closed" /></label></td>
+    </tr>
+</template>
+
+<template id="tpl-confirm-body">
+    <p class="mb-0" data-field="text"></p>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/settingsFields.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,17 @@
+@{
+    var tab = ViewContext.RouteData.Values["action"] as string;
+    string Current(string name) => tab == name ? " active" : "";
+}
+@* The settings pages (Settings/*): Tabler's settings.html navigation, a transparent list group in a
+   column beside the page's cards (a column on a phone above them). *@
+<div class="card">
+    <div class="card-body">
+        <h4 class="subheader">@T["settings.title"]</h4>
+        <nav class="list-group list-group-transparent" aria-label="@T["settings.title"]">
+            <a class="list-group-item list-group-item-action d-flex align-items-center@(Current("Fields"))" href="/Settings/Fields" aria-current="@(tab == "Fields" ? "page" : null)"><i class="ti ti-layout-grid icon me-2" aria-hidden="true"></i>@T["settings.fields"]</a>
+            <a class="list-group-item list-group-item-action d-flex align-items-center@(Current("Prices"))" href="/Settings/Prices" aria-current="@(tab == "Prices" ? "page" : null)"><i class="ti ti-coin icon me-2" aria-hidden="true"></i>@T["settings.prices"]</a>
+            <a class="list-group-item list-group-item-action d-flex align-items-center@(Current("Index"))" href="/Settings" aria-current="@(tab == "Index" ? "page" : null)"><i class="ti ti-adjustments icon me-2" aria-hidden="true"></i>@T["settings.booking"]</a>
+            <a data-owner class="list-group-item list-group-item-action d-flex align-items-center@(Current("Venues"))" href="/Settings/Venues" aria-current="@(tab == "Venues" ? "page" : null)"><i class="ti ti-building-store icon me-2" aria-hidden="true"></i>@T["venues.title"]</a>
+        </nav>
+    </div>
+</div>

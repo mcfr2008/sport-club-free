@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = T["nav.myBookings"];
+}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col"><h1 class="page-title">@T["nav.myBookings"]</h1></div>
+            <div class="col-auto"><a class="btn btn-primary" href="/Book"><i class="ti ti-calendar-plus icon" aria-hidden="true"></i>@T["nav.book"]</a></div>
+        </div>
+    </div>
+</div>
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="bookings-error"></div>
+        <div class="row row-cards">
+            <div class="col-lg-6">
+                <section class="card" aria-labelledby="upcoming-title">
+                    <div class="card-header"><h2 class="card-title" id="upcoming-title">@T["mine.upcoming"]</h2></div>
+                    <div class="list-group list-group-flush" id="upcoming-rows"></div>
+                    <div class="card-body text-secondary d-none" id="upcoming-empty">@T["mine.noUpcoming"] <a href="/Book">@T["nav.book"]</a></div>
+                </section>
+            </div>
+            <div class="col-lg-6">
+                <section class="card" aria-labelledby="past-title">
+                    <div class="card-header"><h2 class="card-title" id="past-title">@T["mine.past"]</h2></div>
+                    <div class="list-group list-group-flush" id="past-rows"></div>
+                    <div class="card-body text-secondary d-none" id="past-empty">@T["mine.noPast"]</div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+<template id="tpl-booking-row">
+    <a class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+        <div class="flex-fill min-w-0">
+            <div class="fw-medium" data-field="when"></div>
+            <div class="text-secondary small"><span data-field="field"></span> · <span class="tabular" data-field="no"></span></div>
+        </div>
+        <div class="text-end">
+            <span class="badge" data-field="status"></span>
+            <div class="small tabular mt-1" data-field="money"></div>
+        </div>
+    </a>
+</template>
+@section Scripts {
+    <script type="module" src="~/js/pages/bookings.js" asp-append-version="true"></script>
+}

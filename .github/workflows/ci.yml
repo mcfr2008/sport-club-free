@@ -1,0 +1,43 @@
+# Every pull request and push to main: the solution builds, the Domain's unit tests pass and both webs'
+# texts are consistent. The e2e suites need the whole compose stack and stay on the developer's machine
+# (CLAUDE.md "ทดสอบ").
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build SportClub.sln -c Release
+      - run: dotnet test SportClub.Tests -c Release --no-build
+
+  texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Public web
+        working-directory: SportClub.Web
+        run: node tools/check-texts.mjs
+      - name: Back office
+        working-directory: SportClub.Admin
+        run: node tools/check-texts.mjs

@@ -1,0 +1,40 @@
+@* The customer of a booking: found by part of the name or phone, or
+   added with a name and phone. components/customerPicker.js. *@
+<div class="form-selectgroup mb-3">
+    <label class="form-selectgroup-item">
+        <input type="radio" name="customer-who" value="find" class="form-selectgroup-input" checked />
+        <span class="form-selectgroup-label"><i class="ti ti-search icon me-1" aria-hidden="true"></i>@T["create.find"]</span>
+    </label>
+    <label class="form-selectgroup-item">
+        <input type="radio" name="customer-who" value="new" class="form-selectgroup-input" />
+        <span class="form-selectgroup-label"><i class="ti ti-user-plus icon me-1" aria-hidden="true"></i>@T["create.new"]</span>
+    </label>
+</div>
+<div id="customer-find">
+    <div class="input-icon mb-2">
+        <span class="input-icon-addon"><i class="ti ti-search icon" aria-hidden="true"></i></span>
+        <input type="search" class="form-control" id="customer-search" placeholder="@T["create.searchPlaceholder"]" aria-label="@T["create.search"]" autocomplete="off" />
+    </div>
+    <div class="list-group" id="customer-results"></div>
+    <p class="text-secondary small mt-2 mb-0" id="customer-results-note" aria-live="polite"></p>
+</div>
+<div class="row g-3" id="customer-new" hidden>
+    <div class="col-sm-6">
+        <label class="form-label required" for="customer-name">@T["create.name"]</label>
+        <input type="text" class="form-control" id="customer-name" maxlength="100" autocomplete="off" />
+    </div>
+    <div class="col-sm-6">
+        <label class="form-label required" for="customer-phone">@T["booking.phone"]</label>
+        <input type="tel" class="form-control" id="customer-phone" maxlength="30" inputmode="tel" autocomplete="off" />
+    </div>
+</div>
+
+<template id="tpl-customer-result">
+    <label class="list-group-item d-flex align-items-center gap-3">
+        <input class="form-check-input m-0" type="radio" name="customer-choice" />
+        <span class="flex-fill">
+            <span class="fw-medium" data-field="name"></span>
+            <span class="text-secondary small d-block" data-field="phone"></span>
+        </span>
+    </label>
+</template>

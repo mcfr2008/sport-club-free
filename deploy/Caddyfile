@@ -1,0 +1,31 @@
+# Caddy in front of Sport Club on a server (docker-compose.server.yml, docs/DEPLOY.md): HTTPS
+# certificates from Let's Encrypt by itself, for the three names that point at this server.
+#   DOMAIN         the public web
+#   admin.DOMAIN   the back office
+#   api.DOMAIN     the API, which both call from the browser (CORS in the API allows the two)
+
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+{$DOMAIN} {
+	import common
+	encode zstd gzip
+	reverse_proxy web:8080
+}
+
+admin.{$DOMAIN} {
+	import common
+	encode zstd gzip
+	reverse_proxy admin:8080
+}
+
+# Not compressed: server-sent events (live scores) must reach the browser as they are written.
+api.{$DOMAIN} {
+	import common
+	reverse_proxy api:8080
+}

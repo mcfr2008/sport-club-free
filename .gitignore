@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.DS_Store
+.env
+TestResults/
+
+# Screenshots of the design review (impeccable): local only.
+.impeccable/review/
+SportClub.Api/uploads/
+backups/
+
+# Local reference assets are not part of the project.
+docs/template/

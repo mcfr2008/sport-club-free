@@ -1,0 +1,45 @@
+@inject IConfiguration Configuration
+@* Authentication pages use the venue branding and language switch. *@
+<!doctype html>
+<html lang="@T.Language">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="d-flex flex-column">
+    <script src="~/lib/tabler/js/tabler-theme.min.js" asp-append-version="true"></script>
+    <main class="page page-center" id="content">
+        <div class="container py-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg">
+                    <div class="container-tight">
+                        <div class="text-center mb-4">
+                            <a href="/" class="text-reset text-decoration-none">
+                                @* The venue's logo (A52, js/components/brand.js) in place of the trophy (A62) when it has one. *@
+                                <span class="avatar avatar-lg bg-primary text-primary-fg" aria-hidden="true" data-venue-icon><i class="ti ti-trophy icon"></i></span>
+                                <img class="venue-logo venue-logo-lg" alt="" data-venue-logo hidden />
+                                <span class="d-block h3 mt-2 mb-0" data-venue-name>@Configuration["App:Name"]</span>
+                            </a>
+                        </div>
+                        @RenderBody()
+                        <div class="d-flex flex-wrap justify-content-center gap-3 text-secondary mt-3">
+                            <a href="/" class="link-secondary d-inline-flex align-items-center"><i class="ti ti-arrow-left icon me-1" aria-hidden="true"></i>@T["account.backHome"]</a>
+                            @foreach (var other in T.OtherLanguages)
+                            {
+                                <a href="#" class="link-secondary d-inline-flex align-items-center" data-language="@other" lang="@other">
+                                    <span class="flag flag-xs flag-country-@ViewText.FlagOf(other) me-1" aria-hidden="true"></span>@T[$"language.name.{other}"]
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg d-none d-lg-flex justify-content-center align-items-center" aria-hidden="true">
+                    <i class="ti ti-ball-football icon text-primary" style="font-size: 8rem"></i>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="~/lib/tabler/js/tabler.min.js" defer asp-append-version="true"></script>
+    <script type="module" src="~/js/pages/authLayout.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

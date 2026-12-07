@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = T["account.login"];
+    Layout = "_LayoutAuth";
+    ViewData["Illustration"] = "boy-with-key";
+}
+@* A customer logs in with their phone (A37); back to the page that asked (?returnUrl=) or their
+   bookings. js/pages/login.js. *@
+
+<form class="card card-md" id="login-form" novalidate>
+    <div class="card-body">
+        <h1 class="h2 text-center mb-4">@T["account.login"]</h1>
+        <div class="alert alert-success d-none" role="status" id="login-note"></div>
+        <div class="alert alert-danger d-none" role="alert" id="login-error"></div>
+        <div class="mb-3">
+            <label class="form-label" for="login-phone">@T["account.phone"]</label>
+            <input type="tel" class="form-control" id="login-phone" autocomplete="username" inputmode="tel" required />
+        </div>
+        <div class="mb-2">
+            <label class="form-label" for="login-password">@T["account.passwordLabel"]</label>
+            <input type="password" class="form-control" id="login-password" autocomplete="current-password" required />
+        </div>
+        <div class="form-hint mb-3">@T["account.forgot"]</div>
+        <button type="submit" class="btn btn-primary w-100" id="login-submit">@T["account.login"]</button>
+    </div>
+</form>
+<div class="text-center text-secondary mt-3">
+    @T["account.noAccount"] <a href="/Account/Register" id="login-register">@T["account.register"]</a>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/login.js" asp-append-version="true"></script>
+}

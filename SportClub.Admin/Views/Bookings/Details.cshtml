@@ -1,0 +1,124 @@
+@model Guid
+@{
+    ViewData["Title"] = T["booking.title"];
+}
+@* One booking: who, where and when, the price lines, the money (payments and refunds) and what the
+   counter can do (check in, cash, no-show, cancel). js/pages/booking.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h1 class="page-title d-flex align-items-center gap-2">
+                    <span id="booking-no">@T["booking.title"]</span>
+                    <span class="badge" id="booking-status"></span>
+                </h1>
+                <div class="text-secondary mt-1" id="booking-when"></div>
+            </div>
+            <div class="col-auto">
+                <div class="btn-list">
+                    <button type="button" class="btn btn-primary" data-action="check-in" hidden><i class="ti ti-login icon" aria-hidden="true"></i>@T["booking.checkIn"]</button>
+                    <button type="button" class="btn" data-action="cash" hidden><i class="ti ti-cash icon" aria-hidden="true"></i>@T["booking.cash"]</button>
+                    <a class="btn" data-action="reschedule" hidden><i class="ti ti-arrows-exchange icon" aria-hidden="true"></i>@T["reschedule.button"]</a>
+                    <button type="button" class="btn btn-ghost-danger" data-action="no-show" hidden><i class="ti ti-user-x icon" aria-hidden="true"></i>@T["booking.noShow"]</button>
+                    <button type="button" class="btn btn-ghost-danger" data-action="cancel" hidden><i class="ti ti-x icon" aria-hidden="true"></i>@T["booking.cancel"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body" data-booking-id="@Model">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="booking-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <div class="alert alert-success d-none" role="status" id="booking-done" data-created="@T["create.done"]">
+            <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+
+        <div class="row row-cards">
+            <div class="col-lg-5">
+                <section class="card" aria-labelledby="booking-info-title">
+                    <div class="card-header"><h2 class="card-title" id="booking-info-title">@T["booking.info"]</h2></div>
+                    <div class="card-body">
+                        <div class="datagrid" id="booking-info">
+                            <div class="datagrid-item"><div class="datagrid-title">@T["booking.customer"]</div><div class="datagrid-content" data-field="customer"></div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["booking.phone"]</div><div class="datagrid-content" data-field="phone"></div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["booking.field"]</div><div class="datagrid-content" data-field="field"></div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["booking.checkedInAt"]</div><div class="datagrid-content" data-field="checkedIn"></div></div>
+                            <div class="datagrid-item"><div class="datagrid-title">@T["booking.note"]</div><div class="datagrid-content" data-field="note"></div></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-7">
+                <section class="card" aria-labelledby="booking-money-title">
+                    <div class="card-header"><h2 class="card-title" id="booking-money-title">@T["booking.money"]</h2></div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter tabular">
+                            <tbody id="booking-lines"></tbody>
+                            <tfoot id="booking-totals">
+                                <tr><td class="fw-bold">@T["booking.total"]</td><td class="text-end fw-bold" data-field="total"></td></tr>
+                                <tr><td>@T["booking.paidLabel"]</td><td class="text-end" data-field="paid"></td></tr>
+                                <tr><td class="fw-bold">@T["booking.owedLabel"]</td><td class="text-end fw-bold" data-field="owed"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12">
+                <section class="card" aria-labelledby="booking-payments-title">
+                    <div class="card-header"><h2 class="card-title" id="booking-payments-title">@T["booking.payments"]</h2></div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>@T["payment.no"]</th>
+                                    <th>@T["payment.method"]</th>
+                                    <th>@T["payment.status"]</th>
+                                    <th>@T["payment.paidAt"]</th>
+                                    <th class="text-end">@T["payment.amount"]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booking-payments"></tbody>
+                        </table>
+                    </div>
+                    <div class="card-body d-none" id="booking-payments-empty">
+                        <div class="empty py-3"><div class="empty-img"><i class="ti ti-cash icon text-secondary" aria-hidden="true"></i></div><p class="empty-title">@T["booking.noPayments"]</p></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-line-row">
+    <tr>
+        <td data-field="description"></td>
+        <td class="text-end" data-field="amount"></td>
+    </tr>
+</template>
+
+<template id="tpl-payment-row">
+    <tr>
+        <td class="text-nowrap" data-field="no"></td>
+        <td>
+            <span data-field="method"></span>
+        </td>
+        <td><span class="badge" data-field="status"></span></td>
+        <td class="text-nowrap" data-field="paidAt"></td>
+        <td class="text-end tabular">
+            <span data-field="amount"></span>
+            <div class="small text-secondary" data-field="refunds"></div>
+        </td>
+    </tr>
+</template>
+
+<partial name="_BookingActionTemplates" />
+
+@section Scripts {
+    <script type="module" src="~/js/pages/booking.js" asp-append-version="true"></script>
+}

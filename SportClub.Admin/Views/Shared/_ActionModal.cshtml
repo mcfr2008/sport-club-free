@@ -1,0 +1,21 @@
+@* One modal for every action that asks something first (receive cash, cancel, no-show, finish a
+   match): js/components/actionModal.js fills the title, the body (a <template> of the page) and the
+   button, and shows what the API says when it refuses. *@
+<div class="modal modal-blur fade" id="action-modal" tabindex="-1" aria-labelledby="action-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form class="modal-content" novalidate>
+            <div class="modal-header">
+                <h2 class="modal-title h3" id="action-modal-title" data-field="title"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T["common.close"]"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger d-none" role="alert" data-field="error"></div>
+                <div data-field="body"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">@T["common.cancel"]</button>
+                <button type="submit" class="btn btn-primary" data-field="submit"></button>
+            </div>
+        </form>
+    </div>
+</div>

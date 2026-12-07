@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = T["error.title"];
+    Layout = "_LayoutAuth";
+}
+<main id="content" class="page page-center">
+    <div class="container-tight py-4">
+        <div class="empty">
+            <div class="empty-img"><i class="ti ti-alert-triangle icon text-secondary" aria-hidden="true"></i></div>
+            <p class="empty-title">@T["error.title"]</p>
+            <p class="empty-subtitle text-secondary">@T["error.subtitle"]</p>
+            <div class="empty-action"><a href="/" class="btn btn-primary">@T["error.home"]</a></div>
+        </div>
+    </div>
+</main>

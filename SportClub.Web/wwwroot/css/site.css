@@ -1,0 +1,819 @@
+/* Styles for what Tabler doesn't provide. Check the Tabler examples before adding anything here. */
+
+/* Tabler's documented way to set the font and the primary colour (docs.tabler.io > Customize).
+   Primary is Tabler's blue, deep enough for white text on it (5.0:1); red is kept for "live".
+   A venue that chose its own colour (A52) gives the --brand-* values (js/components/brand.js). */
+:root {
+  --tblr-font-sans-serif: "IBM Plex Sans Thai", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --tblr-primary: var(--brand-light, #066fd1);
+  --tblr-primary-rgb: var(--brand-light-rgb, 6, 111, 209);
+  --tblr-primary-fg: #fff;
+  --tblr-primary-darken: var(--brand-light-darken, #055eb2);
+  --tblr-link-color: var(--brand-light-link, #066fd1);
+  --tblr-link-color-rgb: var(--brand-light-link-rgb, 6, 111, 209);
+  --tblr-link-hover-color: var(--brand-light-link-hover, #0559a7);
+  --score-flash: rgba(var(--tblr-primary-rgb), 0.28);
+}
+
+/* On dark grounds the colour lifts so links and badges keep their contrast. */
+[data-bs-theme="dark"] {
+  --tblr-primary: var(--brand-dark, #2b85d8);
+  --tblr-primary-rgb: var(--brand-dark-rgb, 43, 133, 216);
+  --tblr-primary-darken: var(--brand-dark-darken, #2571b8);
+  --tblr-link-color: var(--brand-dark-link, #519adf);
+  --tblr-link-color-rgb: var(--brand-dark-link-rgb, 81, 154, 223);
+  --tblr-link-hover-color: var(--brand-dark-link-hover, #74aee5);
+  --score-flash: rgba(var(--tblr-link-color-rgb), 0.3);
+}
+
+/* Thai text reads hard at Tabler's 14px text and 12px small text (sizes chosen on 2026-11-14 with Kanit,
+   kept when the user changed to IBM Plex Sans Thai the same day). Text 15px with more room between lines; small
+   text, hints and table headers 13px, with no extra letter spacing (Thai has no capitals to space).
+   The sm sizes of buttons and inputs stay Tabler's. */
+:root {
+  --tblr-body-font-size: 0.9375rem;
+  --tblr-body-line-height: 1.6;
+}
+.small,
+small,
+.form-hint,
+.form-text {
+  font-size: 0.8125rem;
+}
+.table thead th,
+.subheader,
+.page-pretitle {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+.form-label,
+.form-control:not(.form-control-sm),
+.form-select:not(.form-select-sm),
+.dropdown-item {
+  font-size: 0.9375rem;
+}
+.btn:not(.btn-sm) {
+  --tblr-btn-font-size: 0.9375rem;
+}
+/* The menus keep Tabler's line height: taller items pushed the back office's last group off a
+   short screen. */
+.navbar-nav {
+  line-height: 1.4285714286;
+}
+
+/* What the browser draws itself takes the palette too. */
+::selection {
+  background: rgba(var(--tblr-primary-rgb), 0.25);
+}
+:focus-visible {
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
+}
+html {
+  scrollbar-color: rgba(var(--tblr-body-color-rgb), 0.25) transparent;
+}
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Numbers that sit in columns (tables, scores, clocks) keep one width per digit. */
+.tabular,
+.tabular td,
+.scoreboard-score,
+.match-row-score,
+.bracket-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-name {
+  font-weight: var(--tblr-font-weight-bold);
+}
+
+/* The venue's logo (A52) in the top bar and on the TV: on white in both themes, as other logos
+   (made for light grounds), as tall as the ball it replaces and at most a short wordmark wide. */
+.venue-logo {
+  height: 2rem;
+  width: auto;
+  max-width: 8rem;
+  object-fit: contain;
+  padding: 0.125rem;
+  border-radius: var(--tblr-border-radius);
+  background: #fff;
+}
+.venue-logo-lg {
+  height: 3rem;
+  max-width: 12rem;
+}
+
+.illustration {
+  display: inline-block;
+  aspect-ratio: 4 / 3;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.illustration > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.illustration-sm { width: 8rem; }
+.illustration-md { width: 14rem; }
+.illustration-lg { width: 24rem; }
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* A cell of names in a table that scrolls sideways: on a phone the browser otherwise squeezes
+   the column to its longest word (from the ecosystem's Shared.Web). */
+.table-responsive .text-cell {
+  min-width: 9rem;
+}
+
+/* ---- the scoreboard: teams either side of a big score */
+.scoreboard-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+.scoreboard-team {
+  font-size: 1.0625rem;
+  font-weight: var(--tblr-font-weight-medium);
+  line-height: 1.3;
+}
+
+/* A word of a team's name (components/template.js setName): kept whole, the name breaks only at its
+   spaces (the browser's Thai dictionary doesn't know transliterated names and cut "เรนเจอร์ส"). */
+.name-part {
+  white-space: nowrap;
+}
+.scoreboard-score {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 2.25rem;
+  font-weight: var(--tblr-font-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.scoreboard-score > span:empty {
+  display: none;
+}
+.scoreboard-dash {
+  color: var(--tblr-secondary);
+  font-weight: var(--tblr-font-weight-normal);
+  font-size: 0.6em;
+}
+.scoreboard-lg .scoreboard-team {
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  font-weight: var(--tblr-font-weight-bold);
+}
+.scoreboard-lg .scoreboard-score {
+  font-size: clamp(2.75rem, 9vw, 5rem);
+}
+
+/* A pushed score that changed flashes once: the one moment of motion on these pages. */
+.score-changed {
+  border-radius: 0.25rem;
+  animation: score-flash 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes score-flash {
+  0% {
+    background: var(--score-flash);
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-changed {
+    animation: none;
+    text-decoration: underline;
+    text-decoration-color: var(--tblr-primary);
+  }
+}
+
+/* ---- a match in a list: time, the teams across the score, then where (one line from sm up) */
+.match-row {
+  display: grid;
+  /* The row keeps to one readable block, centred, instead of spreading over the whole width. */
+  grid-template-columns: 4.5rem minmax(0, 30rem) minmax(0, 20rem);
+  justify-content: center;
+  grid-template-areas: "time teams meta";
+  column-gap: 1rem;
+  align-items: center;
+}
+.match-row-time {
+  grid-area: time;
+  color: var(--tblr-secondary);
+  font-variant-numeric: tabular-nums;
+}
+/* A live match's badge under its time (not by the score, which keeps its column). */
+.match-row-live:not([hidden]) {
+  display: table;
+}
+.match-row-teams {
+  grid-area: teams;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+.match-row-team:first-child {
+  text-align: right;
+}
+.match-row-score {
+  text-align: center;
+  color: var(--tblr-secondary);
+  font-size: 0.8125rem;
+}
+.match-row-score.is-result {
+  color: var(--tblr-body-color);
+  font-size: 1rem;
+  font-weight: var(--tblr-font-weight-bold);
+}
+.match-row-meta {
+  grid-area: meta;
+}
+.match-row-score {
+  white-space: nowrap;
+}
+/* A result's day is longer than a time; the narrower card leaves the place under the teams. */
+#results-list .match-row {
+  grid-template-columns: 8rem minmax(0, 1fr);
+  grid-template-areas: "time teams" ". meta";
+  row-gap: 0.15rem;
+}
+#results-list .match-row-meta {
+  text-align: center;
+}
+@media (max-width: 767.98px) {
+  .match-row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-areas: "time teams" ". meta";
+    row-gap: 0.15rem;
+  }
+  .match-row-meta {
+    text-align: center;
+  }
+}
+@media (max-width: 575.98px) {
+  .match-row,
+  #results-list .match-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "time" "teams" "meta";
+  }
+  .match-row-time {
+    text-align: center;
+  }
+}
+
+.list-group-header.sticky-top {
+  z-index: 1;
+}
+
+/* Tab strips keep one row and scroll sideways on a phone (flex-nowrap overflow-x-auto on the list,
+   text-nowrap on the links); the scrollbar of that strip stays out of sight. */
+.card-header-tabs {
+  scrollbar-width: none;
+}
+
+/* A qualified place across the groups (best-ranked, A21). */
+.row-qualified > td {
+  background: rgba(var(--tblr-primary-rgb), 0.08);
+}
+
+.form-badge {
+  min-width: 1.5rem;
+}
+
+/* ---- a bracket: its rounds side by side, the matches of a round spread over the height of the
+   first, so a match sits level with the two it waits for */
+.bracket {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+}
+.bracket-round {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 13.5rem;
+  scroll-snap-align: start;
+}
+.bracket-round-title {
+  margin-bottom: 0.5rem;
+}
+.bracket-round-matches {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.75rem;
+}
+.bracket-match {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+}
+.bracket-match:hover {
+  border-color: var(--tblr-primary);
+}
+.bracket-side {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.125rem 0;
+}
+.bracket-side + .bracket-side {
+  border-top: 1px solid var(--tblr-border-color);
+}
+.bracket-team {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bracket-side.is-winner {
+  font-weight: var(--tblr-font-weight-bold);
+}
+.bracket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* ---- the events of a match: home at the left, the minute in the middle, away at the right */
+.event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+.event-minute {
+  text-align: center;
+}
+.event-home {
+  display: flex;
+  justify-content: flex-end;
+  text-align: right;
+}
+.event-home .event {
+  flex-direction: row-reverse;
+}
+.event {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* A match event as an emoji (the user's choice of 2026-11-14): ⚽ a goal, 🟨 / 🟥 the cards. */
+.event-icon {
+  flex: 0 0 auto;
+  display: inline-block;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* ---- the TV screen (_LayoutScreen): sizes follow the screen, read from across a room */
+.screen {
+  font-size: clamp(1rem, 1.2vw, 2.25rem);
+  overflow: hidden;
+}
+.screen-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 1.5vw;
+  height: 100vh;
+  padding: 2vw 2.5vw;
+}
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+}
+.screen-venue {
+  font-size: 2.2em;
+  font-weight: var(--tblr-font-weight-bold);
+  line-height: 1.1;
+}
+.screen-edition {
+  font-size: 1.2em;
+}
+.screen-clock {
+  font-size: 3em;
+  font-weight: var(--tblr-font-weight-bold);
+  line-height: 1;
+}
+.screen-main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+/* An edition without a table (a cup): the matches take the whole width. */
+.screen-main.no-table {
+  grid-template-columns: minmax(0, 1fr);
+}
+.screen-main {
+  gap: 2vw;
+  min-height: 0;
+}
+.screen-panel {
+  min-height: 0;
+  overflow: hidden;
+  padding: 1.5vw;
+  border-radius: var(--tblr-border-radius-lg);
+  background: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+}
+.screen-panel-title {
+  display: flex;
+  align-items: center;
+  font-size: 1.4em;
+  margin-bottom: 1vw;
+}
+.screen-live {
+  display: grid;
+  gap: 1vw;
+}
+.screen-live[data-count="1"] .scoreboard-score {
+  font-size: 7em;
+}
+.screen-live[data-count="1"] .scoreboard-team {
+  font-size: 2.2em;
+}
+.screen-board {
+  padding: 0.6vw 0 1vw;
+  border-bottom: 1px solid var(--tblr-border-color);
+}
+.screen-subtitle {
+  font-size: 1.1em;
+  margin: 1.2vw 0 0.2vw;
+}
+.screen-board-meta {
+  display: flex;
+  gap: 0.75em;
+  align-items: center;
+  margin-bottom: 0.5em;
+}
+.screen-board .scoreboard-row {
+  gap: 2.5vw;
+}
+.screen-board .scoreboard-team {
+  font-size: 1.6em;
+  font-weight: var(--tblr-font-weight-bold);
+}
+.screen-board .scoreboard-score {
+  font-size: 4em;
+}
+.screen-next-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.2vw;
+  align-items: baseline;
+  padding: 0.6em 0;
+  border-bottom: 1px solid var(--tblr-border-color);
+  font-size: 1.3em;
+}
+.screen-next-time {
+  font-weight: var(--tblr-font-weight-bold);
+}
+.screen-table {
+  font-size: 1.25em;
+}
+.screen-table td,
+.screen-table th {
+  padding: 0.45em 0.5em;
+}
+.screen-table thead th {
+  font-size: 0.7em;
+}
+.screen-quiet {
+  font-size: 1.3em;
+}
+.screen-fade {
+  animation: screen-fade 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes screen-fade {
+  from {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-fade {
+    animation: none;
+  }
+}
+.screen-footer {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  min-width: 0;
+  font-size: 1.15em;
+}
+.screen-footer-label {
+  flex: 0 0 auto;
+}
+.screen-results {
+  display: flex;
+  gap: 2.5vw;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.screen-result {
+  display: inline-flex;
+  gap: 0.6em;
+}
+.screen-result-score {
+  font-weight: var(--tblr-font-weight-bold);
+}
+.screen-result-sets {
+  color: var(--tblr-secondary);
+}
+.screen-result-sets:empty {
+  display: none;
+}
+
+/* ---- sponsors (A42): logos sit on a white plate in both themes, as a QR does: a logo is made
+   for a light background and a dark one would vanish on the dark theme. A sponsor without a logo
+   is its name, in the theme's colours. */
+.sponsor-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  --sponsor-height: 2.5rem;
+}
+.sponsor-strip-inline {
+  justify-content: flex-start;
+  --sponsor-height: 2rem;
+}
+.sponsor-strip-small {
+  --sponsor-height: 1.75rem;
+  padding-left: 2.5rem; /* under the team's name, past its logo */
+}
+.sponsor-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.sponsor {
+  display: inline-flex;
+  align-items: center;
+  height: var(--sponsor-height);
+  max-width: 10rem;
+  padding: 0.25rem 0.5rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-bg-surface);
+  color: var(--tblr-body-color);
+  text-decoration: none;
+}
+.sponsor:has(.sponsor-logo) {
+  background: #fff;
+}
+a.sponsor[href]:hover {
+  border-color: var(--tblr-primary);
+  text-decoration: none;
+}
+.sponsor-logo {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.sponsor-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A captain's list of their team's sponsors (Teams/Index): the logo as it will be shown. */
+.sponsor-thumb {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+}
+.sponsor-thumb:has(img) {
+  background: #fff;
+}
+.sponsor-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+/* A team's logo (A43) where a shirt icon stood: the same size as Tabler's avatar-sm, the logo on
+   white as a sponsor's is. */
+.team-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.125rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  overflow: hidden;
+}
+.team-logo.has-logo {
+  background: #fff;
+}
+.team-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* The TV: one row of logos along the bottom, sized to the screen. */
+.screen-sponsors {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.15em;
+  --sponsor-height: 6vh;
+}
+.screen-sponsors .screen-footer-label {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.screen-sponsors .sponsor-list {
+  flex-wrap: nowrap;
+  gap: 1vw;
+}
+.screen-sponsors .sponsor {
+  max-width: 14vw;
+}
+
+/* ---- booking (Book/Index, Bookings/Details; A37) */
+/* A QR keeps a white quiet zone in dark mode too, or phones can't read it. */
+.pay-qr {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: var(--tblr-border-radius);
+  image-rendering: pixelated;
+}
+.member-name {
+  max-width: 10rem;
+}
+
+/* ---- a team's registration (Teams/Registration; A38): a shirt number box fits two digits. */
+.roster-shirt {
+  width: 4.5rem;
+}
+
+/* ---- teams' logos beside their names (A43): in a list row, a table, a scoreboard and on the TV;
+   the box is .team-logo above (white under the logo), shown only for a team that has one. */
+.team-logo-xs {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.team-logo-sm {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.team-logo-md {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.team-logo-lg {
+  width: 3rem;
+  height: 3rem;
+}
+.match-row-team {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.match-row-team:first-child {
+  justify-content: flex-end;
+}
+.standing-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+}
+/* On a scoreboard the logo sits above the name, at the team's side. */
+.scoreboard-team .team-logo:not([hidden]) {
+  display: flex;
+  margin-bottom: 0.375rem;
+}
+.scoreboard-team.text-end .team-logo {
+  margin-left: auto;
+}
+.screen .team-logo-sm {
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: middle;
+}
+.screen .team-logo-lg {
+  width: 2em;
+  height: 2em;
+}
+.screen-next-teams .team-logo {
+  margin-right: 0.3em;
+}
+/* With a logo the teams line up at the top, so both logos sit level however long either name is. */
+.scoreboard-row:has(.team-logo:not([hidden])) .scoreboard-team {
+  align-self: start;
+}
+.scoreboard-lg .team-logo-md {
+  width: 3rem;
+  height: 3rem;
+}
+/* A bracket box is narrow: the logo is smallest there, before the name that it cuts short. */
+.bracket-side .team-logo {
+  margin-right: -0.25rem;
+}
+.bracket-side {
+  align-items: center;
+}
+.bracket-side .bracket-team {
+  flex: 1 1 auto;
+}
+/* The TV's results line up on the logos' middle. */
+.screen-result {
+  align-items: center;
+}
+
+/* ---- inline forms (teams, players, sponsors, children): the form that replaces a row's view sits on
+   a quiet ground with a hairline, so it reads as "editing this" and not as more of the page. */
+.inline-form {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-bg-surface-secondary);
+}
+form.row.inline-form {
+  margin-inline: 0;
+  padding-top: 0;
+}
+.is-editing [data-field="registrations"],
+.is-editing [data-field="none"] {
+  display: none;
+}
+
+
+/* A63: what the venue turned off (components/features.js). */
+/* A note that something is off starts hidden, until the venue says so (components/features.js). */
+
+/* The branches in the top bar (A65): many scroll instead of running off the screen. */
+.venue-switch-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  min-width: 16rem;
+}
+
+/* The branches on a first visit (A65): many scroll inside the card. */
+.venue-pick-list {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+/* A loyalty card's visits as stamps (A69, pages/bookings.js); Tabler has no stamp card. One a visit,
+   filled in the venue's colour once played, an empty dashed ring still to come. */
+.loyalty-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.loyalty-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px dashed var(--tblr-border-color);
+  border-radius: 50%;
+  color: var(--tblr-secondary);
+}
+
+.loyalty-stamp.is-done {
+  border: 1px solid var(--tblr-primary);
+  background: var(--tblr-primary);
+  color: var(--tblr-primary-fg, #fff);
+}

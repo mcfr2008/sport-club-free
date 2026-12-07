@@ -1,0 +1,356 @@
+/* Styles for what Tabler doesn't provide. Check the Tabler examples before adding anything here.
+   The palette is the public web's (DESIGN.md): the same font, blue primary and "red only for live". */
+
+/* Tabler's documented way to set the font and the primary colour (docs.tabler.io > Customize).
+   Primary is Tabler's blue, deep enough for white text on it (5.0:1); red is kept for "live". */
+:root {
+  --tblr-font-sans-serif: "IBM Plex Sans Thai", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --tblr-primary: #066fd1;
+  --tblr-primary-rgb: 6, 111, 209;
+  --tblr-primary-fg: #fff;
+  --tblr-primary-darken: #055eb2;
+  --tblr-link-color: #066fd1;
+  --tblr-link-color-rgb: 6, 111, 209;
+  --tblr-link-hover-color: #0559a7;
+}
+
+/* On dark grounds the blue lifts so links and badges keep their contrast. */
+[data-bs-theme="dark"] {
+  --tblr-primary: #2b85d8;
+  --tblr-primary-rgb: 43, 133, 216;
+  --tblr-primary-darken: #2571b8;
+  --tblr-link-color: #519adf;
+  --tblr-link-color-rgb: 81, 154, 223;
+  --tblr-link-hover-color: #74aee5;
+}
+
+/* Thai text reads hard at Tabler's 14px text and 12px small text (sizes chosen on 2026-11-14 with Kanit,
+   kept when the user changed to IBM Plex Sans Thai the same day). Text 15px with more room between lines; small
+   text, hints and table headers 13px, with no extra letter spacing (Thai has no capitals to space).
+   The sm sizes of buttons and inputs stay Tabler's. */
+:root {
+  --tblr-body-font-size: 0.9375rem;
+  --tblr-body-line-height: 1.6;
+}
+.small,
+small,
+.form-hint,
+.form-text {
+  font-size: 0.8125rem;
+}
+.table thead th,
+.subheader,
+.page-pretitle {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+.form-label,
+.form-control:not(.form-control-sm),
+.form-select:not(.form-select-sm),
+.dropdown-item {
+  font-size: 0.9375rem;
+}
+.btn:not(.btn-sm) {
+  --tblr-btn-font-size: 0.9375rem;
+}
+/* The menus keep Tabler's line height: taller items pushed the back office's last group off a
+   short screen. */
+.navbar-nav {
+  line-height: 1.4285714286;
+}
+
+/* What the browser draws itself takes the palette too. */
+::selection {
+  background: rgba(var(--tblr-primary-rgb), 0.25);
+}
+:focus-visible {
+  outline: 2px solid var(--tblr-primary);
+  outline-offset: 2px;
+}
+html {
+  scrollbar-color: rgba(var(--tblr-body-color-rgb), 0.25) transparent;
+}
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Folded, Tabler lets the menu overflow (overflow: visible, for dropdowns that fly out beside it),
+   so on a short screen the grouped menu ran over the user menu at the foot. The sidebar has no
+   dropdowns: it scrolls as it does when open, without a scrollbar in the narrow folded width.
+   Same selector as Tabler's, later in the cascade. */
+@media (min-width: 992px) {
+  .navbar-vertical.navbar-expand-lg:is([data-bs-sidebar=folded-hover] :not(:hover):not(:has(:focus-visible))) .navbar-collapse {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* The back office's logo (A54) in the sidebar and on the login page: on white in both themes, as
+   the public web's (logos are made for light grounds), as tall as the ball it replaces. Folded,
+   the sidebar is 4rem wide: a wordmark shrinks to fit and shows whole when the sidebar opens. */
+.venue-logo {
+  height: 2rem;
+  width: auto;
+  max-width: 10rem;
+  object-fit: contain;
+  padding: 0.125rem;
+  border-radius: var(--tblr-border-radius);
+  background: #fff;
+}
+.venue-logo-lg {
+  height: 3rem;
+  max-width: 12rem;
+}
+@media (min-width: 992px) {
+  .navbar-vertical.navbar-expand-lg:is([data-bs-sidebar=folded-hover] :not(:hover):not(:has(:focus-visible))) .venue-logo {
+    max-width: 2.5rem;
+  }
+}
+
+.illustration-sm { width: 8rem; }
+.illustration-md { width: 14rem; }
+.illustration-lg { width: 24rem; }
+
+.tabular,
+.tabular td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A word of a team's name (components/template.js setName): the name breaks only at its spaces, as on
+   the public web (the browser's Thai dictionary cuts transliterated names mid-word). */
+.name-part {
+  white-space: nowrap;
+}
+
+/* ADMIN and owner controls are hidden for other authenticated staff. */
+html:not(.is-admin) [data-admin],
+html:not(.is-owner) [data-owner],
+html.is-admin [data-staff-only] {
+  display: none !important;
+}
+
+.users-search {
+  min-width: 14rem;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* A cell of names in a table that scrolls sideways (from the ecosystem's Shared.Web). */
+.table-responsive .text-cell {
+  min-width: 10rem;
+}
+
+/* A match event as an emoji (the user's choice of 2026-11-14): ⚽ a goal, 🟨 / 🟥 the cards. */
+.event-icon {
+  flex: 0 0 auto;
+  display: inline-block;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* Tab strips keep one row and scroll sideways on a phone (flex-nowrap overflow-x-auto on the list,
+   text-nowrap on the links); the scrollbar of that strip stays out of sight. */
+.card-header-tabs {
+  scrollbar-width: none;
+}
+
+/* ---- the match console: big enough to read at arm's length beside the field */
+.console-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.console-team {
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  font-weight: var(--tblr-font-weight-bold);
+}
+.console-score {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  font-size: clamp(2.75rem, 9vw, 5rem);
+  font-weight: var(--tblr-font-weight-bold);
+  line-height: 1;
+}
+/* One tap per event: big targets (two a row on a phone, three from md: row g-2 + col-6 col-md-4). */
+.console-event-button {
+  min-height: 3rem;
+}
+.console-minute {
+  width: 2.5rem;
+}
+
+/* ---- the calendar: a column per field, a row every 30 minutes (--cal-row), entries placed by time */
+.cal-scroll {
+  overflow-x: auto;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--cal-columns, 1), minmax(9rem, 1fr));
+  min-width: max-content;
+}
+.cal-axis {
+  position: relative;
+  margin-top: 3.25rem;
+  height: calc(var(--cal-rows) * var(--cal-row));
+}
+.cal-hour {
+  position: absolute;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  color: var(--tblr-secondary);
+  font-size: 0.75rem;
+}
+.cal-column {
+  border-left: 1px solid var(--tblr-border-color);
+}
+.cal-column-head {
+  height: 3.25rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--tblr-border-color);
+}
+.cal-column-body {
+  position: relative;
+  cursor: copy;
+  height: calc(var(--cal-rows) * var(--cal-row));
+  background-image: linear-gradient(to bottom, var(--tblr-border-color-translucent) 1px, transparent 1px);
+  background-size: 100% calc(var(--cal-row) * 2);
+}
+.cal-item {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  overflow: hidden;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--tblr-border-radius-sm);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.cal-item:hover {
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+.cal-item-time {
+  display: block;
+  font-weight: var(--tblr-font-weight-medium);
+}
+/* A hold not paid yet: the booking's colour, dashed (Tabler has no dashed legend or border colour). */
+.cal-held {
+  border-style: dashed !important;
+}
+.legend-held .legend-dot {
+  background: transparent;
+  border: 1px dashed var(--tblr-legend-color);
+}
+
+/* The cancellation policy's number boxes (Settings/Index) keep room for three digits on a phone. */
+.policy-input {
+  min-width: 6.5rem;
+}
+
+/* Venue logos sit on white to remain legible in either theme. */
+.branding-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 4.5rem;
+  height: 2.5rem;
+  padding: 0.25rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+}
+.branding-thumb.has-logo {
+  background: #fff;
+}
+.branding-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+/* The venue's logo (Settings, A52): wider, as a wordmark may be. */
+.venue-thumb {
+  width: 8rem;
+  height: 3rem;
+}
+
+/* A table that scrolls sideways keeps what is positioned inside it (a visually-hidden header label
+   is absolute): without this such an element escapes the scroll and widens the page on a phone. */
+.table-responsive {
+  position: relative;
+}
+
+/* A team's logo (Competitions/Edition, A43) as the public page shows it: on white. */
+.team-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.125rem;
+  border: var(--tblr-border-width) solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+}
+.team-logo.has-logo {
+  background: #fff;
+}
+.team-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* A session's attendance (Academy/Session, A45): three buttons a child, big enough for a thumb by the
+   pitch; on a phone they take the row's width under the name. */
+.attendance-choice .btn {
+  min-width: 4.5rem;
+}
+@media (max-width: 575.98px) {
+  .attendance-choice {
+    width: 100%;
+  }
+  .attendance-choice .btn {
+    flex: 1 1 0;
+  }
+}
+
+/* The fees' search (Academy/Bills) keeps room for its placeholder beside the filter. */
+.bills-search {
+  min-width: min(20rem, 100%);
+}
+
+/* The seven days of a discount code or an academy class on one line, each the same width, also on a
+   phone (Tabler's form-selectgroup wraps). */
+.day-picker {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+  /* Tabler spaces the items with a negative margin on the group, which overhangs the inputs above. */
+  margin: 0;
+}
+.day-picker .form-selectgroup-item {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.day-picker .form-selectgroup-label {
+  width: 100%;
+  padding-inline: 0;
+}
+
+
+/* The branches in the user menu (A65): an owner of many scrolls them instead of the menu running off the screen. */
+.venue-switch-list {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+/* The branches to tick in a user's form (A65): a long list scrolls inside the form. */
+.venue-choices {
+  max-height: 16rem;
+  overflow-y: auto;
+}

@@ -1,0 +1,22 @@
+@inject IConfiguration Configuration
+@* <head> content shared by _Layout and _LayoutAuth (from the ecosystem's Shared.Web/_Head.cshtml). *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+@* The API (Api:BaseUrl, as the browser sees it) and which venue (App:VenueCode; empty: the first
+   active one). js/services read both. *@
+<meta name="api-base-url" content="@Configuration["Api:BaseUrl"]" />
+<meta name="venue-code" content="@Configuration["App:VenueCode"]" />
+<meta name="robots" content="noindex" />
+
+@* The texts of the page's language as a JavaScript module (js/services/i18n loads it). *@
+<meta name="text-catalog-url" content="@T.CatalogUrl" />
+<link rel="modulepreload" href="@T.CatalogUrl" />
+
+<title>@ViewData["Title"] - @T["app.name"]</title>
+<link rel="icon" href="~/img/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+
+<link href="~/lib/tabler/css/tabler.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/lib/tabler/css/tabler-flags.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/lib/tabler-icons/tabler-icons.min.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/lib/ibm-plex-sans-thai/ibm-plex-sans-thai.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />

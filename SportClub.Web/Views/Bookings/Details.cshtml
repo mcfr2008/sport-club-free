@@ -1,0 +1,68 @@
+@model Guid
+@{
+    ViewData["Title"] = T["mine.booking"];
+}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="page-pretitle"><a class="link-secondary" href="/Bookings">@T["nav.myBookings"]</a></div>
+        <h1 class="page-title d-flex flex-wrap align-items-center gap-2">
+            <span class="tabular" id="booking-no">@T["mine.booking"]</span>
+            <span class="badge" id="booking-status"></span>
+        </h1>
+        <div class="text-secondary mt-1" id="booking-when"></div>
+    </div>
+</div>
+<main id="content" class="page-body" data-id="@Model">
+    <div class="container-xl">
+        <div class="alert alert-danger d-none" role="alert" id="booking-error"></div>
+        <div class="alert alert-success d-none" role="status" id="booking-done"></div>
+        <div class="row row-cards">
+            <div class="col-lg-6">
+                <section class="card d-none" id="venue-card" aria-labelledby="venue-title">
+                    <div class="card-header"><h2 class="card-title" id="venue-title">@T["mine.atVenue"]</h2></div>
+                    <div class="card-body">
+                        <p class="mb-2">@T["mine.atVenueText"]</p>
+                        <div class="display-6 fw-bold tabular text-center my-3" id="venue-no"></div>
+                        <p class="text-center mb-0" id="venue-owed"></p>
+                    </div>
+                </section>
+                <section class="card mt-3 d-none" id="move-card" aria-labelledby="move-title">
+                    <div class="card-body">
+                        <h2 class="card-title" id="move-title">@T["mine.moveTitle"]</h2>
+                        <p class="text-secondary" id="move-text"></p>
+                        <a class="btn" id="move-link" hidden><i class="ti ti-arrows-exchange icon" aria-hidden="true"></i>@T["mine.move"]</a>
+                    </div>
+                </section>
+                <section class="card mt-3 d-none" id="cancel-card" aria-labelledby="cancel-title">
+                    <div class="card-body">
+                        <h2 class="card-title" id="cancel-title">@T["mine.cancelTitle"]</h2>
+                        <button type="button" class="btn btn-ghost-danger" id="cancel-ask"><i class="ti ti-x icon" aria-hidden="true"></i>@T["mine.cancel"]</button>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-6">
+                <section class="card" aria-labelledby="price-title">
+                    <div class="card-header"><h2 class="card-title" id="price-title">@T["mine.price"]</h2></div>
+                    <div class="table-responsive">
+                        <table class="table card-table table-vcenter tabular">
+                            <tbody id="booking-lines"></tbody>
+                            <tfoot id="booking-money">
+                                <tr><td class="fw-bold">@T["book.total"]</td><td class="text-end fw-bold" data-field="total"></td></tr>
+                                <tr><td>@T["mine.paid"]</td><td class="text-end" data-field="paid"></td></tr>
+                                <tr><td>@T["mine.owedLabel"]</td><td class="text-end fw-medium" data-field="owed"></td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="card-footer text-secondary small">@T["book.payAtVenueHint"]</div>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+<template id="tpl-line">
+    <tr><td data-field="description"></td><td class="text-end text-nowrap" data-field="amount"></td></tr>
+</template>
+<partial name="_DangerModal" />
+@section Scripts {
+    <script type="module" src="~/js/pages/booking.js" asp-append-version="true"></script>
+}

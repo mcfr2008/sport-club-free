@@ -1,0 +1,28 @@
+@inject IConfiguration Configuration
+@* <head> content shared by _Layout and _LayoutScreen (from the ecosystem's Shared.Web/_Head.cshtml,
+   without what a login needs). *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+@* The API the pages read (Api:BaseUrl), and which venue to show (App:VenueCode; empty: the first
+   active one). js/services read both. *@
+<meta name="api-base-url" content="@Configuration["Api:BaseUrl"]" />
+<meta name="venue-code" content="@Configuration["App:VenueCode"]" />
+<meta name="color-scheme" content="light dark" />
+
+@* The texts of the page's language as a JavaScript module (js/services/i18n loads it). *@
+<meta name="text-catalog-url" content="@T.CatalogUrl" />
+<link rel="modulepreload" href="@T.CatalogUrl" />
+
+<title>@ViewData["Title"] - @Configuration["App:Name"]</title>
+<link rel="icon" href="~/img/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+
+<link href="~/lib/tabler/css/tabler.min.css" rel="stylesheet" asp-append-version="true" />
+@* Tabler's flags, for the language switch. Only the flags of the languages there are were copied. *@
+<link href="~/lib/tabler/css/tabler-flags.min.css" rel="stylesheet" asp-append-version="true" />
+@* Tabler Icons webfont: <i class="ti ti-ball-football icon"></i> *@
+<link href="~/lib/tabler-icons/tabler-icons.min.css" rel="stylesheet" asp-append-version="true" />
+@* IBM Plex Sans Thai, self-hosted: the weights Tabler uses (light 300 to bold 700). Applied in site.css. *@
+<link href="~/lib/ibm-plex-sans-thai/ibm-plex-sans-thai.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+@* The venue's colour from the page before (A52), set before the first paint. *@
+<script src="~/js/brand-early.js" asp-append-version="true"></script>

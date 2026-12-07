@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = T["create.title"];
+}
+@* Staff create a booking for a customer or reschedule one, using the field's available units. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="page-pretitle"><a class="link-secondary" href="/">@T["nav.today"]</a></div>
+        <h1 class="page-title" id="create-heading" data-reschedule-title="@T["reschedule.title"]">@T["create.title"]</h1>
+        <div class="text-secondary mt-1" id="create-from"></div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <form id="create-form" novalidate>
+            <div class="alert alert-danger d-none" role="alert" id="create-error">
+                <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+                <div data-field="message"></div>
+            </div>
+            <div class="row row-cards">
+                <div class="col-lg-7">
+                    <section class="card" aria-labelledby="create-when-title">
+                        <div class="card-header"><h2 class="card-title" id="create-when-title">@T["create.when"]</h2></div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label required" for="create-date">@T["create.date"]</label>
+                                    <input type="date" class="form-control" id="create-date" required />
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label required" for="create-field">@T["booking.field"]</label>
+                                    <select class="form-select" id="create-field" required></select>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label required" for="create-start">@T["create.start"]</label>
+                                    <select class="form-select tabular" id="create-start" required></select>
+                                    <div class="form-hint" id="create-start-hint"></div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label required" for="create-duration">@T["create.duration"]</label>
+                                    <select class="form-select" id="create-duration" required></select>
+                                </div>
+                                <div class="col-sm-6" data-new-only>
+                                    <label class="form-label" for="create-note">@T["booking.note"]</label>
+                                    <input type="text" class="form-control" id="create-note" maxlength="500" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-5">
+                    <section class="card" aria-labelledby="create-price-title">
+                        <div class="card-header"><h2 class="card-title" id="create-price-title">@T["create.price"]</h2></div>
+                        <div class="table-responsive">
+                            <table class="table card-table table-vcenter tabular">
+                                <tbody id="create-lines"></tbody>
+                                <tfoot id="create-totals" hidden>
+                                    <tr><td class="fw-bold">@T["booking.total"]</td><td class="text-end fw-bold" data-field="total"></td></tr>
+                                    <tr><td>@T["create.required"]</td><td class="text-end" data-field="required"></td></tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="card-body text-secondary" id="create-price-empty">@T["create.priceEmpty"]</div>
+                    </section>
+                </div>
+
+                <div class="col-12">
+                    <section class="card" aria-labelledby="create-customer-title">
+                        <div class="card-header" data-new-only>
+                            <h2 class="card-title" id="create-customer-title">@T["booking.customer"]</h2>
+                        </div>
+                        <div class="card-body" data-new-only>
+                            <partial name="_CustomerPicker" />
+                        </div>
+                        <div class="card-footer d-flex align-items-center gap-3">
+                            <span class="text-secondary" id="create-summary"></span>
+                            <button type="submit" class="btn btn-primary ms-auto" id="create-submit" data-reschedule-label="@T["reschedule.submit"]">
+                                <i class="ti ti-check icon" aria-hidden="true"></i><span>@T["create.submit"]</span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<template id="tpl-quote-line">
+    <tr>
+        <td data-field="description"></td>
+        <td class="text-end" data-field="amount"></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/bookingCreate.js" asp-append-version="true"></script>
+}

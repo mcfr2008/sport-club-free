@@ -1,0 +1,18 @@
+@* The bodies of the booking actions' modal (js/components/bookingActions.js), shared by the day's
+   list and a booking's page. *@
+<template id="tpl-no-show-body">
+    <p class="mb-0" data-field="text"></p>
+</template>
+
+<template id="tpl-cancel-body">
+    <p data-field="refund"></p>
+    <div class="mb-3">
+        <label class="form-label required" for="cancel-reason">@T["booking.cancelReason"]</label>
+        <select class="form-select" id="cancel-reason" required></select>
+        <div class="form-hint">@T["booking.cancelReasonHint"]</div>
+    </div>
+    <div>
+        <label class="form-label" for="cancel-note">@T["booking.note"]</label>
+        <input type="text" class="form-control" id="cancel-note" maxlength="500" />
+    </div>
+</template>

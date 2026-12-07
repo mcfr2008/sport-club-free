@@ -1,0 +1,180 @@
+@{
+    ViewData["Title"] = T["users.title"];
+}
+@* Accounts (docs/API.md §2 "Users", A30; ADMIN): find by name, username or phone, filter by role;
+   add a staff member with a first password, change roles, close an account. Staff read that it is
+   the administrator's. js/pages/users.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col"><h1 class="page-title">@T["users.title"]</h1></div>
+            <div class="col-auto" data-admin>
+                <button type="button" class="btn btn-primary" id="user-new"><i class="ti ti-user-plus icon" aria-hidden="true"></i>@T["users.new"]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="alert alert-info" role="status" data-staff-only>@T["users.adminOnly"]</div>
+        <div class="alert alert-danger d-none" role="alert" id="users-error">
+            <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+        <div class="alert alert-success d-none" role="status" id="users-done">
+            <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+            <div data-field="message"></div>
+        </div>
+
+        <div class="card" data-admin>
+            <div class="card-body border-bottom py-3 d-flex flex-wrap gap-2">
+                <div class="input-icon flex-fill users-search">
+                    <span class="input-icon-addon"><i class="ti ti-search icon" aria-hidden="true"></i></span>
+                    <input type="search" class="form-control" id="users-search" placeholder="@T["users.searchPlaceholder"]" aria-label="@T["users.search"]" />
+                </div>
+                <select class="form-select w-auto" id="users-role" aria-label="@T["users.role"]">
+                    <option value="OWNER">@T["roles.OWNER"]</option>
+                    <option value="STAFF">@T["roles.STAFF"]</option>
+                    <option value="ADMIN">@T["roles.ADMIN"]</option>
+                    <option value="CUSTOMER">@T["roles.CUSTOMER"]</option>
+                    <option value="">@T["users.allRoles"]</option>
+                </select>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>@T["users.name"]</th>
+                            <th>@T["users.username"]</th>
+                            <th>@T["booking.phone"]</th>
+                            <th>@T["users.roles"]</th>
+                            <th>@T["users.lastLogin"]</th>
+                            <th class="w-1"><span class="visually-hidden">@T["common.actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-rows"></tbody>
+                </table>
+            </div>
+            <div class="card-body d-none" id="users-empty">
+                <div class="empty py-3">
+                    <div class="empty-img"><i class="ti ti-search icon text-secondary" aria-hidden="true"></i></div>
+                    <p class="empty-title">@T["users.empty"]</p>
+                </div>
+            </div>
+            @* Tabler's table footer (tables.html): the count, then the pagination at the end. *@
+            <div class="card-footer d-flex align-items-center">
+                <p class="m-0 text-secondary" id="users-count"></p>
+                <nav class="ms-auto" aria-label="@T["users.pages"]">
+                    <ul class="pagination m-0">
+                        <li class="page-item"><button type="button" class="page-link" id="users-prev"><i class="ti ti-chevron-left icon" aria-hidden="true"></i>@T["users.previous"]</button></li>
+                        <li class="page-item active" aria-current="page"><span class="page-link" id="users-page"></span></li>
+                        <li class="page-item"><button type="button" class="page-link" id="users-next">@T["users.next"]<i class="ti ti-chevron-right icon" aria-hidden="true"></i></button></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-user-row">
+    <tr>
+        <td class="text-cell">
+            <span class="fw-medium" data-field="name"></span>
+            <span class="badge bg-secondary-lt ms-1" data-field="inactive" hidden>@T["users.inactive"]</span>
+        </td>
+        <td class="text-secondary" data-field="username"></td>
+        <td class="text-nowrap" data-field="phone"></td>
+        <td>
+            <div data-field="roles"></div>
+            <div class="small text-secondary mt-1" data-field="venues"></div>
+        </td>
+        <td class="text-nowrap text-secondary small" data-field="lastLogin"></td>
+        <td>
+            <div class="btn-list flex-nowrap">
+                <button type="button" class="btn btn-sm" data-action="roles">@T["users.editRoles"]</button>
+                <button type="button" class="btn btn-sm" data-action="password">@T["users.setPassword"]</button>
+                <button type="button" class="btn btn-sm" data-action="activate">@T["users.activate"]</button>
+                <button type="button" class="btn btn-sm btn-ghost-danger" data-action="deactivate">@T["users.deactivate"]</button>
+            </div>
+        </td>
+    </tr>
+</template>
+
+<template id="tpl-role-badge">
+    <span class="badge bg-blue-lt me-1"></span>
+</template>
+
+<template id="tpl-role-choice">
+    <label class="form-check">
+        <input class="form-check-input" type="checkbox" />
+        <span class="form-check-label" data-field="label"></span>
+    </label>
+</template>
+
+<template id="tpl-user-body">
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label class="form-label required" for="user-name">@T["users.name"]</label>
+            <input type="text" class="form-control" id="user-name" maxlength="100" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" for="user-username">@T["users.username"]</label>
+            <input type="text" class="form-control" id="user-username" maxlength="50" autocapitalize="none" spellcheck="false" required />
+            <div class="form-hint">@T["users.usernameHint"]</div>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="user-phone">@T["booking.phone"]</label>
+            <input type="tel" class="form-control" id="user-phone" maxlength="30" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label required" for="user-password">@T["users.password"]</label>
+            <input type="text" class="form-control" id="user-password" minlength="8" maxlength="128" autocomplete="off" required />
+            <div class="form-hint">@T["users.passwordHint"]</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-label">@T["users.roles"]</div>
+            <div data-field="roles"></div>
+        </div>
+        <div class="col-sm-6" data-field="venueBox" hidden>
+            <div class="form-label">@T["users.venues"]</div>
+            <div class="venue-choices" data-field="venues"></div>
+            <div class="form-hint">@T["users.venuesHint"]</div>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-roles-body">
+    <p class="text-secondary" data-field="who"></p>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <div class="form-label">@T["users.roles"]</div>
+            <div data-field="roles"></div>
+            <div class="form-hint">@T["users.rolesHint"]</div>
+        </div>
+        <div class="col-sm-6" data-field="venueBox" hidden>
+            <div class="form-label">@T["users.venues"]</div>
+            <div class="venue-choices" data-field="venues"></div>
+            <div class="form-hint">@T["users.venuesHint"]</div>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-password-body">
+    <p class="text-secondary" data-field="who"></p>
+    <label class="form-label required" for="new-password">@T["users.newPassword"]</label>
+    <div class="input-group">
+        <input type="text" class="form-control" id="new-password" minlength="8" maxlength="128" autocomplete="off" required />
+        <button type="button" class="btn" id="new-password-random"><i class="ti ti-dice icon" aria-hidden="true"></i>@T["users.random"]</button>
+    </div>
+    <div class="form-hint">@T["users.newPasswordHint"]</div>
+</template>
+
+<template id="tpl-confirm-body">
+    <p class="mb-0" data-field="text"></p>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/users.js" asp-append-version="true"></script>
+}

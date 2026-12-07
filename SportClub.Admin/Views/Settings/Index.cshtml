@@ -1,0 +1,219 @@
+@{
+    ViewData["Title"] = T["settings.booking"];
+}
+@* Venue booking rules, cancellation policy, branding, and logos.
+   js/pages/settingsVenue.js. *@
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <h1 class="page-title">@T["settings.title"]</h1>
+    </div>
+</div>
+
+<main id="content" class="page-body">
+    <div class="container-xl">
+        <div class="row g-3 g-lg-4">
+            <div class="col-12 col-lg-3">
+                <partial name="_SettingsNav" />
+            </div>
+            <div class="col-12 col-lg-9">
+                <div class="alert alert-info" role="status" data-staff-only>@T["settings.adminOnly"]</div>
+                <div class="alert alert-danger d-none" role="alert" id="settings-error">
+                    <div class="alert-icon"><i class="ti ti-alert-circle icon alert-icon" aria-hidden="true"></i></div>
+                    <div data-field="message"></div>
+                </div>
+                <div class="alert alert-success d-none" role="status" id="settings-done">
+                    <div class="alert-icon"><i class="ti ti-check icon alert-icon" aria-hidden="true"></i></div>
+                    <div data-field="message"></div>
+                </div>
+
+                <div class="row row-cards" data-admin>
+                    <div class="col-12">
+                        <form class="card" id="venue-form" novalidate>
+                            <div class="card-header"><h2 class="card-title">@T["settings.venue"]</h2></div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label required" for="venue-name">@T["settings.venueName"]</label>
+                                        <input type="text" class="form-control" id="venue-name" maxlength="150" required />
+                                        <div class="form-hint">@T["settings.venueNameHint"]</div>
+                                    </div>
+                                    <div class="col-sm-8">
+                                        <label class="form-label" for="venue-address">@T["settings.address"]</label>
+                                        <input type="text" class="form-control" id="venue-address" maxlength="500" />
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <label class="form-label" for="venue-phone">@T["booking.phone"]</label>
+                                        <input type="tel" class="form-control" id="venue-phone" maxlength="20" />
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label required" for="venue-min">@T["settings.minBooking"]</label>
+                                        <select class="form-select" id="venue-min"></select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label required" for="venue-advance">@T["settings.maxAdvance"]</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="venue-advance" min="1" max="365" required />
+                                            <span class="input-group-text">@T["settings.days"]</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label required" for="venue-pay-at-venue">@T["settings.payAtVenueLimit"]</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="venue-pay-at-venue" min="0" max="20" required />
+                                            <span class="input-group-text">@T["settings.bookingsUnit"]</span>
+                                        </div>
+                                        <div class="form-hint">@T["settings.payAtVenueHint"]</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <button type="submit" class="btn btn-primary"><i class="ti ti-check icon" aria-hidden="true"></i>@T["users.save"]</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="col-12">
+                        <form class="card" id="policy-form" novalidate>
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">@T["settings.policy"]</h2>
+                                    <p class="card-subtitle">@T["settings.policyHint"]</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table card-table table-vcenter">
+                                    <thead>
+                                        <tr>
+                                            <th>@T["settings.hoursBefore"]</th>
+                                            <th>@T["settings.refund"]</th>
+                                            <th>@T["settings.reschedule"]</th>
+                                            <th class="w-1"><span class="visually-hidden">@T["common.actions"]</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="policy-rows"></tbody>
+                                </table>
+                            </div>
+                            <div class="card-body border-top">
+                                <p class="text-secondary small mb-0" id="policy-reading"></p>
+                            </div>
+                            <div class="card-footer d-flex gap-2">
+                                <button type="button" class="btn" id="policy-add"><i class="ti ti-plus icon" aria-hidden="true"></i>@T["settings.addLine"]</button>
+                                <button type="submit" class="btn btn-primary ms-auto"><i class="ti ti-check icon" aria-hidden="true"></i>@T["users.save"]</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="col-12">
+                        <form class="card" id="brand-form" novalidate>
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">@T["settings.brand"]</h2>
+                                    <p class="card-subtitle">@T["settings.brandHint"]</p>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label" for="brand-logo">@T["settings.logo"]</label>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="branding-thumb venue-thumb" id="brand-thumb"><img alt="" /><i class="ti ti-ball-football icon text-secondary" aria-hidden="true"></i></span>
+                                            <input type="file" class="form-control" id="brand-logo" accept="image/png,image/jpeg,image/webp" />
+                                        </div>
+                                        <div class="form-hint">@T["settings.logoHint"]</div>
+                                        <div id="brand-remove-box" hidden>
+                                            <label class="form-check mt-2 mb-0">
+                                                <input class="form-check-input" type="checkbox" id="brand-remove-logo" />
+                                                <span class="form-check-label">@T["settings.removeLogo"]</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="brand-own-color" />
+                                            <span class="form-check-label">@T["settings.ownColor"]</span>
+                                        </label>
+                                        <div id="brand-color-box" hidden>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <input type="color" class="form-control form-control-color" id="brand-color" value="#066fd1" aria-label="@T["settings.color"]" />
+                                                <code id="brand-color-code"></code>
+                                            </div>
+                                        </div>
+                                        <div class="form-hint" id="brand-color-hint">@T["settings.colorHint"]</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-label">@T["settings.preview"]</div>
+                                        <div class="d-flex align-items-center gap-3 flex-wrap" id="brand-preview">
+                                            <span class="btn btn-primary" aria-hidden="true"><i class="ti ti-calendar-plus icon"></i>@T["settings.previewButton"]</span>
+                                            <span class="badge bg-primary text-primary-fg">@T["settings.previewBadge"]</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <button type="submit" class="btn btn-primary"><i class="ti ti-check icon" aria-hidden="true"></i>@T["users.save"]</button>
+                            </div>
+                        </form>
+                    </div>
+                    @* The back office's own logo (A54): the sidebar, the login page and the tab's icon; none =
+                       the venue's logo above, then the trophy. *@
+                    <div class="col-12">
+                        <form class="card" id="admin-logo-form" novalidate>
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">@T["settings.adminLogo"]</h2>
+                                    <p class="card-subtitle">@T["settings.adminLogoHint"]</p>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <label class="form-label" for="admin-logo">@T["settings.adminLogoFile"]</label>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="branding-thumb venue-thumb" id="admin-logo-thumb"><img alt="" /><i class="ti ti-ball-football icon text-secondary" aria-hidden="true"></i></span>
+                                    <input type="file" class="form-control" id="admin-logo" accept="image/png,image/jpeg,image/webp" />
+                                </div>
+                                <div class="form-hint" id="admin-logo-state"></div>
+                                <div id="admin-logo-remove-box" hidden>
+                                    <label class="form-check mt-2 mb-0">
+                                        <input class="form-check-input" type="checkbox" id="admin-logo-remove" />
+                                        <span class="form-check-label">@T["settings.removeLogo"]</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="card-footer text-end">
+                                <button type="submit" class="btn btn-primary"><i class="ti ti-check icon" aria-hidden="true"></i>@T["users.save"]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<template id="tpl-policy-row">
+    <tr>
+        <td>
+            <div class="input-group input-group-sm policy-input">
+                <span class="input-group-text">≥</span>
+                <input type="number" class="form-control" data-field="hours" min="0" max="8760" required aria-label="@T["settings.hoursBefore"]" />
+                <span class="input-group-text">@T["settings.hoursUnit"]</span>
+            </div>
+        </td>
+        <td>
+            <div class="input-group input-group-sm policy-input">
+                <input type="number" class="form-control" data-field="percent" min="0" max="100" required aria-label="@T["settings.refund"]" />
+                <span class="input-group-text">%</span>
+            </div>
+        </td>
+        <td>
+            <label class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" data-field="reschedule" aria-label="@T["settings.reschedule"]" />
+            </label>
+        </td>
+        <td><button type="button" class="btn btn-sm btn-ghost-danger btn-icon" data-action="remove" aria-label="@T["settings.removeLine"]"><i class="ti ti-trash icon" aria-hidden="true"></i></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/settingsVenue.js" asp-append-version="true"></script>
+}

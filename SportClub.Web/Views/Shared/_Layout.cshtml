@@ -1,0 +1,118 @@
+@inject IConfiguration Configuration
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!doctype html>
+<html lang="@T.Language">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <script src="~/lib/tabler/js/tabler-theme.min.js" asp-append-version="true"></script>
+    <a class="visually-hidden-focusable btn btn-primary position-absolute m-2" href="#content">@T["nav.skip"]</a>
+    <div class="page">
+        <header class="navbar navbar-expand-md d-print-none">
+            <div class="container-xl">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu"
+                        aria-controls="navbar-menu" aria-expanded="false" aria-label="@T["nav.toggle"]">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <a href="/" class="navbar-brand pe-0 pe-md-3 gap-2 text-reset">
+                    <span class="avatar avatar-sm bg-primary text-primary-fg" aria-hidden="true" data-venue-icon>
+                        <i class="ti ti-ball-football icon"></i>
+                    </span>
+                    <img class="venue-logo" alt="" data-venue-logo hidden />
+                    <span class="brand-name" data-venue-name>@Configuration["App:Name"]</span>
+                </a>
+                <div class="navbar-nav flex-row order-md-last gap-1">
+                    <div class="nav-item dropdown" data-venue-switch hidden>
+                        <a href="#" class="nav-link px-2 gap-1" data-bs-toggle="dropdown" title="@T["venueSwitch.title"]" aria-label="@T["venueSwitch.title"]">
+                            <i class="ti ti-building-store icon" aria-hidden="true"></i><span class="d-none d-lg-inline">@T["venueSwitch.short"]</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end venue-switch-list">
+                            <h6 class="dropdown-header">@T["venueSwitch.title"]</h6>
+                            <div data-field="list"></div>
+                        </div>
+                    </div>
+                    <div class="nav-item d-none d-md-flex" data-guest>
+                        <a href="/Account/Login" class="nav-link px-2 gap-1" data-login-link>
+                            <i class="ti ti-login icon" aria-hidden="true"></i><span class="d-none d-sm-inline">@T["account.login"]</span>
+                        </a>
+                    </div>
+                    <div class="nav-item dropdown d-none d-md-flex" data-member hidden>
+                        <a href="#" class="nav-link px-2 gap-1" data-bs-toggle="dropdown" aria-label="@T["account.menu"]">
+                            <img class="avatar avatar-sm avatar-rounded" alt="" data-member-avatar /><span class="d-none d-sm-inline text-truncate member-name" data-member-name></span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <a class="dropdown-item" href="/Account/Profile"><i class="ti ti-user-circle icon dropdown-item-icon" aria-hidden="true"></i>@T["nav.myProfile"]</a>
+                            <a class="dropdown-item" href="/Bookings"><i class="ti ti-ticket icon dropdown-item-icon" aria-hidden="true"></i>@T["nav.myBookings"]</a>
+                            <a class="dropdown-item" href="/Account/Password"><i class="ti ti-key icon dropdown-item-icon" aria-hidden="true"></i>@T["account.password"]</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" data-logout><i class="ti ti-logout icon dropdown-item-icon" aria-hidden="true"></i>@T["account.logout"]</a>
+                        </div>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link px-2 hide-theme-dark" data-set-theme="dark" title="@T["theme.dark"]" aria-label="@T["theme.dark"]"><i class="ti ti-moon icon" aria-hidden="true"></i></a>
+                        <a href="#" class="nav-link px-2 hide-theme-light" data-set-theme="light" title="@T["theme.light"]" aria-label="@T["theme.light"]"><i class="ti ti-sun icon" aria-hidden="true"></i></a>
+                    </div>
+                    @foreach (var language in T.OtherLanguages)
+                    {
+                        <div class="nav-item">
+                            <a href="#" class="nav-link px-2 gap-2" data-language="@language" title="@T[$"language.name.{language}"]">
+                                <span class="flag flag-xs flag-country-@ViewText.FlagOf(language)" aria-hidden="true"></span>
+                                <span class="d-none d-sm-inline">@T[$"language.name.{language}"]</span>
+                            </a>
+                        </div>
+                    }
+                </div>
+                <div class="collapse navbar-collapse" id="navbar-menu">
+                    <ul class="navbar-nav">
+                        <li class="nav-item @(controller == "Book" ? "active" : "")">
+                            <a class="nav-link" href="/Book">
+                                <span class="nav-link-icon"><i class="ti ti-calendar-plus icon" aria-hidden="true"></i></span>
+                                <span class="nav-link-title">@T["nav.book"]</span>
+                            </a>
+                        </li>
+                        <li class="nav-item @(controller == "Bookings" ? "active" : "")">
+                            <a class="nav-link" href="/Bookings">
+                                <span class="nav-link-icon"><i class="ti ti-ticket icon" aria-hidden="true"></i></span>
+                                <span class="nav-link-title">@T["nav.myBookings"]</span>
+                            </a>
+                        </li>
+                        <li class="nav-item d-md-none" data-guest>
+                            <a class="nav-link" href="/Account/Login" data-login-link><span class="nav-link-icon"><i class="ti ti-login icon" aria-hidden="true"></i></span><span class="nav-link-title">@T["account.login"]</span></a>
+                        </li>
+                        <li class="nav-item d-md-none" data-member hidden>
+                            <a class="nav-link" href="/Account/Profile"><span class="nav-link-icon"><img class="avatar avatar-xs avatar-rounded" alt="" data-member-avatar /></span><span class="nav-link-title">@T["nav.myProfile"]</span></a>
+                        </li>
+                        <li class="nav-item d-md-none" data-member hidden>
+                            <a class="nav-link" href="#" data-logout><span class="nav-link-icon"><i class="ti ti-logout icon" aria-hidden="true"></i></span><span class="nav-link-title">@T["account.logout"]</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+        <div class="page-wrapper">
+            @RenderBody()
+            <template id="tpl-venue-switch-item">
+                <a class="dropdown-item" href="#">
+                    <span class="flex-fill"><span class="d-block" data-field="name"></span><span class="d-block small text-secondary" data-field="address"></span></span>
+                    <i class="ti ti-check icon ms-2 text-primary" data-field="current" hidden></i>
+                </a>
+            </template>
+            <footer class="footer footer-transparent d-print-none">
+                <div class="container-xl">
+                    <div class="row text-center align-items-center">
+                        <div class="col-12 col-lg-auto mt-3 mt-lg-0 text-secondary"><span data-venue-name>@Configuration["App:Name"]</span><span data-venue-address></span></div>
+                        <div class="col-12 col-lg-auto ms-lg-auto text-secondary">@T["footer.times"]</div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="~/lib/tabler/js/tabler.min.js" defer asp-append-version="true"></script>
+    <script type="module" src="~/js/pages/layout.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

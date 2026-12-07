@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = T["noVenue.title"];
+    Layout = "_LayoutAuth";
+}
+@* A staff member with no open branch to work at (A65, A68): every branch given to them is closed, or none
+   was given yet. Pages with the sidebar send them here (js/pages/layout.js), as each needs a venue. *@
+<main class="page page-center" id="content">
+    <div class="container-tight py-4">
+        <div class="empty">
+            <div class="empty-img"><i class="ti ti-building-store icon text-secondary" aria-hidden="true"></i></div>
+            <p class="empty-title">@T["noVenue.title"]</p>
+            <p class="empty-subtitle text-secondary">@T["noVenue.text"]</p>
+            <div class="empty-action">
+                <button type="button" class="btn btn-primary" id="noaccess-logout">
+                    <i class="ti ti-logout icon" aria-hidden="true"></i>@T["nav.logout"]
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/noAccess.js" asp-append-version="true"></script>
+}

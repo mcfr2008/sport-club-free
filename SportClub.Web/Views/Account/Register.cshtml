@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = T["account.register"];
+    Layout = "_LayoutAuth";
+    ViewData["Illustration"] = "welcome-on-board";
+}
+@* A customer's own account (A37): name, phone (they log in with it) and a password; logged in at
+   once. A phone with an account already (made at the counter) gets its password from staff.
+   js/pages/register.js. *@
+
+<form class="card card-md" id="register-form" novalidate>
+    <div class="card-body">
+        <h1 class="h2 text-center mb-4">@T["account.register"]</h1>
+        <div class="alert alert-danger d-none" role="alert" id="register-error"></div>
+        <div class="mb-3">
+            <label class="form-label required" for="register-name">@T["account.name"]</label>
+            <input type="text" class="form-control" id="register-name" maxlength="100" autocomplete="name" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label required" for="register-phone">@T["account.phone"]</label>
+            <input type="tel" class="form-control" id="register-phone" maxlength="30" autocomplete="tel" inputmode="tel" required />
+            <div class="form-hint">@T["account.phoneHint"]</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label required" for="register-password">@T["account.passwordLabel"]</label>
+            <input type="password" class="form-control" id="register-password" minlength="8" maxlength="128" autocomplete="new-password" required />
+            <div class="form-hint">@T["account.passwordHint"]</div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label required" for="register-again">@T["account.passwordAgain"]</label>
+            <input type="password" class="form-control" id="register-again" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-100" id="register-submit">@T["account.register"]</button>
+    </div>
+</form>
+<div class="text-center text-secondary mt-3">
+    @T["account.haveAccount"] <a href="/Account/Login" id="register-login">@T["account.login"]</a>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/register.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = T["noAccess.title"];
+    Layout = "_LayoutAuth";
+}
+@* A login that is neither STAFF nor ADMIN (a customer): who they are logged in as, and the way out. *@
+<main class="page page-center" id="content">
+    <div class="container-tight py-4">
+        <div class="empty">
+            <div class="empty-img"><i class="ti ti-lock icon text-secondary" aria-hidden="true"></i></div>
+            <p class="empty-title">@T["noAccess.title"]</p>
+            <p class="empty-subtitle text-secondary">@T["noAccess.text"]</p>
+            <div class="empty-action">
+                <button type="button" class="btn btn-primary" id="noaccess-logout">
+                    <i class="ti ti-logout icon" aria-hidden="true"></i>@T["nav.logout"]
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script type="module" src="~/js/pages/noAccess.js" asp-append-version="true"></script>
+}
