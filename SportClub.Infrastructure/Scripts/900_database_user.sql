@@ -26,7 +26,6 @@ GRANT UPDATE, DELETE ON sportclub_db.slot_units TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.bookings TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.booking_price_lines TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.payments TO 'sport_club_app'@'%';
-GRANT UPDATE, DELETE ON sportclub_db.payment_webhook_events TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.refunds TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.notifications TO 'sport_club_app'@'%';
 GRANT UPDATE, DELETE ON sportclub_db.idempotency_keys TO 'sport_club_app'@'%';
