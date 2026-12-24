@@ -14,6 +14,12 @@ export async function receiveCash(id, amount, note) {
   return data;
 }
 
+// The cash of a pending refund has been handed to the customer.
+export async function completeRefund(id, version) {
+  const { data } = await http.post(`/refunds/${encodeURIComponent(id)}/complete`, null, { headers: ifMatch(version) });
+  return data;
+}
+
 // Recorded by mistake: the booking is CONFIRMED again.
 export async function undoNoShow(id, version) {
   const { data } = await http.post(`/bookings/${encodeURIComponent(id)}/undo-no-show`, null, { headers: ifMatch(version) });

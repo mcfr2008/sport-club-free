@@ -56,7 +56,7 @@ ADMIN ของสาขาตั้งรหัสผ่าน เปลี่�
 | POST | `/bookings/{id}/payments/cash` | STAFF/ADMIN | บันทึกเงินสดที่รับ |
 | GET | `/bookings/{id}/payments`, `/payments/{id}` | เจ้าของรายการ/พนักงาน | ดูประวัติการรับเงินและคืนเงิน |
 | POST | `/payments/{id}/refunds` | ADMIN | บันทึกการคืนเงินที่อนุมัติ |
-| POST | `/refunds/{id}/complete` | STAFF/ADMIN | ยืนยันว่าคืนเงินสดแล้ว (ต้องไม่ใช่คนที่ทำรายการคืน ยกเว้น OWNER; `403 REFUND_SELF_COMPLETION`) |
+| POST | `/refunds/{id}/complete` | STAFF/ADMIN | ยืนยันว่าคืนเงินสดแล้ว (รายการคืนมี `requestedByMe`; ต้องไม่ใช่คนที่ทำรายการคืน ยกเว้น OWNER; `403 REFUND_SELF_COMPLETION`) |
 | GET | `/reports/revenue`, `/reports/utilization` | ADMIN | รายรับและอัตราการใช้งานของสาขา |
 
 ไม่มี endpoint ของ payment gateway, split payment, ใบเสร็จ หรือใบกำกับภาษีในรุ่นนี้

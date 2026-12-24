@@ -1,6 +1,6 @@
-import { doCancel, doCash, doCheckIn, doNoShow, doUndoNoShow } from '../components/bookingActions.js';
+import { doCancel, doCash, doCheckIn, doCompleteRefund, doNoShow, doUndoNoShow } from '../components/bookingActions.js';
 import { field, fromTemplate, setText } from '../components/template.js';
-import { requireStaff } from '../services/auth/index.js';
+import { getSession, isOwner, requireStaff } from '../services/auth/index.js';
 import {
   bookingStatus, canCancel, canCheckIn, canMarkNoShow, canReschedule, canTakeCash, canUndoNoShow, cancelReason, getBooking, getBookingPayments, owed,
 } from '../services/booking/index.js';
@@ -28,6 +28,18 @@ const PAYMENT_STATUS = {
   SUCCEEDED: ['green', t('paymentStatus.SUCCEEDED')], REFUNDED: ['secondary', t('paymentStatus.REFUNDED')],
   PARTIALLY_REFUNDED: ['orange', t('paymentStatus.PARTIALLY_REFUNDED')],
 };
+
+// A refund recorded but not yet handed over: confirmed by someone other than who asked (or an owner).
+function pendingRefund(refund) {
+  const row = fromTemplate('tpl-pending-refund');
+  setText(row, 'text', t('payment.pendingRefund', { amount: formatMoney(refund.amount) }));
+  const mine = refund.requestedByMe && !isOwner(getSession());
+  field(row, 'other').hidden = !mine;
+  const button = field(row, 'confirm');
+  button.hidden = mine;
+  button.addEventListener('click', () => run(button, () => doCompleteRefund(booking, refund)));
+  return row;
+}
 
 function draw(payments) {
   document.getElementById('booking-no').textContent = booking.bookingNo;
@@ -71,8 +83,9 @@ function draw(payments) {
       statusBadge.textContent = label;
       setText(tr, 'paidAt', payment.paidAt ? `${formatDay(payment.paidAt, timeZone)} ${formatTime(payment.paidAt, timeZone)}` : '–');
       setText(tr, 'amount', formatMoney(payment.amount));
-      const refunded = payment.refunds.reduce((sum, r) => sum + r.amount, 0);
+      const refunded = payment.refunds.filter((r) => r.status === 'SUCCEEDED').reduce((sum, r) => sum + r.amount, 0);
       setText(tr, 'refunds', refunded > 0 ? t('payment.refunded', { amount: formatMoney(refunded) }) : '');
+      field(tr, 'pending').replaceChildren(...payment.refunds.filter((r) => r.status === 'PENDING').map(pendingRefund));
       return tr;
     }),
   );
@@ -94,20 +107,23 @@ async function load() {
 // (Moving opens the new booking page: a link, not an action here.)
 for (const [name, act] of Object.entries({ 'check-in': doCheckIn, cash: doCash, 'no-show': doNoShow, 'undo-no-show': doUndoNoShow, cancel: doCancel })) {
   const button = document.querySelector(`[data-action="${name}"]`);
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      const done = await act(booking);
-      if (done) {
-        say(doneBox, done);
-        await load();
-      }
-    } catch (error) {
-      say(errorBox, await errorMessage(error));
-    } finally {
-      button.disabled = false;
+  button.addEventListener('click', () => run(button, () => act(booking)));
+}
+
+// One action from a button: its answer is said and the booking read again.
+async function run(button, act) {
+  button.disabled = true;
+  try {
+    const done = await act();
+    if (done) {
+      say(doneBox, done);
+      await load();
     }
-  });
+  } catch (error) {
+    say(errorBox, await errorMessage(error));
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function start() {

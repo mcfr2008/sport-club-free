@@ -148,10 +148,10 @@ public class PaymentService(
         ToResponse(payment, await db.Refunds.AsNoTracking().Where(r => r.PaymentId == payment.Id)
             .OrderBy(r => r.CreatedAt).ToListAsync());
 
-    private static PaymentResponse ToResponse(Payment p, IReadOnlyList<Refund> refunds) =>
+    private PaymentResponse ToResponse(Payment p, IReadOnlyList<Refund> refunds) =>
         new(p.Id, p.PaymentNo, p.BookingId, p.Status, p.Method, p.Amount, p.Currency, p.PaidAt, p.ReceivedBy,
             refunds.Select(ToResponse).ToList(), p.CreatedAt, p.Version);
 
-    private static RefundResponse ToResponse(Refund r) =>
-        new(r.Id, r.PaymentId, r.Amount, r.RefundPercent, r.Reason, r.Status, r.ProcessedAt, r.CreatedAt, r.Version);
+    private RefundResponse ToResponse(Refund r) =>
+        new(r.Id, r.PaymentId, r.Amount, r.RefundPercent, r.Reason, r.Status, r.ProcessedAt, r.CreatedAt, r.Version, r.RequestedBy == caller.Id);
 }

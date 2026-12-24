@@ -23,7 +23,9 @@ public class RefundRequest
 
 public record RefundResponse(
     Guid Id, Guid PaymentId, decimal Amount, decimal RefundPercent, RefundReason Reason, RefundStatus Status,
-    DateTime? ProcessedAt, DateTime CreatedAt, uint Version);
+    DateTime? ProcessedAt, DateTime CreatedAt, uint Version,
+    // The caller asked for this refund, so someone else has to confirm it (an owner excepted).
+    bool RequestedByMe);
 
 public record PaymentResponse(
     Guid Id, string PaymentNo, Guid BookingId, PaymentStatus Status, PaymentMethod Method, decimal Amount,
