@@ -11,7 +11,11 @@ Base path: `/api/v1`. JSON ใช้ camelCase; enum ใช้ `SNAKE_CASE`. Swa
 | PUT | `/auth/me/password` | ผู้ใช้ | เปลี่ยนรหัสผ่าน |
 | GET, POST | `/users` | ADMIN | ค้นและสร้างผู้ใช้ |
 | GET, PUT | `/users/{id}`, `/users/{id}/roles`, `/users/{id}/venues` | ADMIN/OWNER ตามสิทธิ์ | จัดการผู้ใช้และสาขาที่เข้าถึง |
+| PUT | `/users/{id}/password` | ADMIN/OWNER ตามสิทธิ์ | ตั้งรหัสผ่านใหม่ |
+| POST, DELETE | `/users/{id}/activate`, `/users/{id}` | ADMIN/OWNER ตามสิทธิ์ | เปิด/ปิดบัญชี |
 | GET, POST | `/customers` | STAFF/ADMIN | ค้นหาหรือสร้างบัญชีลูกค้าที่มาจองหน้าเคาน์เตอร์ |
+
+ADMIN ของสาขาตั้งรหัสผ่าน เปลี่ยนบทบาท หรือเปิด/ปิดบัญชีได้เมื่อสาขาทั้งหมดของบัญชีนั้นอยู่ในสาขาที่ตนดูแล (ไม่เช่นนั้น `403 VENUE_NOT_ASSIGNED`); OWNER จัดการได้ทุกบัญชี การจัดการเหล่านี้และการสร้างบัญชีโดยพนักงานบันทึกใน audit log โดยไม่เก็บรหัสผ่านหรือข้อมูลส่วนบุคคล
 
 ## สาขา สนาม และราคา
 
