@@ -17,6 +17,7 @@ const CHECK_IN_OPENS_MINUTES = 30;
 export const canCheckIn = (booking, now = Date.now()) =>
   booking.status === 'CONFIRMED' && new Date(booking.startAt).getTime() - CHECK_IN_OPENS_MINUTES * 60000 <= now && now < new Date(booking.endAt).getTime();
 export const canTakeCash = (booking) => ['CONFIRMED', 'COMPLETED'].includes(booking.status) && owed(booking) > 0;
+export const canUndoNoShow = (booking) => booking.status === 'NO_SHOW';
 export const canMarkNoShow = (booking, now = Date.now()) => booking.status === 'CONFIRMED' && new Date(booking.startAt).getTime() <= now;
 // Staff may move a CONFIRMED booking until it starts (docs/API.md §5).
 export const canReschedule = (booking, now = Date.now()) => booking.status === 'CONFIRMED' && new Date(booking.startAt).getTime() > now;

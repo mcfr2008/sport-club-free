@@ -27,6 +27,19 @@ jobs:
       - run: dotnet build SportClub.sln -c Release
       - run: dotnet test SportClub.Tests -c Release --no-build
 
+  # A fresh database takes every script, and takes them again.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_ROOT_PASSWORD: ci-root-password
+      APP_DB_PASSWORD: ci-app-password
+      JWT_KEY: unused-here-but-compose-asks-for-it
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose run --rm db-migrate
+      - run: docker compose run --rm db-migrate
+
   texts:
     runs-on: ubuntu-latest
     timeout-minutes: 5

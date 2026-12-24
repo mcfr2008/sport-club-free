@@ -70,6 +70,12 @@ public class BookingsController : ControllerBase
     public async Task<BookingResponse> NoShow(Guid id, [FromHeader(Name = "If-Match")] string? ifMatch) =>
         WithETag(await _bookings.MarkNoShowAsync(id, RowVersion.Require(ifMatch)));
 
+    // Recorded by mistake: back to CONFIRMED.
+    [HttpPost("bookings/{id:guid}/undo-no-show")]
+    [Authorize(Roles = Roles.AdminOrStaff)]
+    public async Task<BookingResponse> UndoNoShow(Guid id, [FromHeader(Name = "If-Match")] string? ifMatch) =>
+        WithETag(await _bookings.UndoNoShowAsync(id, RowVersion.Require(ifMatch)));
+
     // The code is the proof; staff scan it at the counter.
     [HttpPost("check-ins")]
     [Authorize(Roles = Roles.AdminOrStaff)]

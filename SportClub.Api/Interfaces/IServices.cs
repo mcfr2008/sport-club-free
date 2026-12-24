@@ -78,6 +78,7 @@ public interface IBookingService
     Task<CheckInQrResponse> GetCheckInQrAsync(Guid id);
     Task<CheckInResponse> CheckInAsync(CheckInRequest request);
     Task<BookingResponse> MarkNoShowAsync(Guid id, uint expectedVersion);
+    Task<BookingResponse> UndoNoShowAsync(Guid id, uint expectedVersion);
 }
 
 public interface IPaymentService

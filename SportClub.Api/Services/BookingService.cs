@@ -285,11 +285,28 @@ public class BookingService : IBookingService
     public async Task<BookingResponse> MarkNoShowAsync(Guid id, uint expectedVersion)
     {
         var booking = await LoadVisibleAsync(id, tracking: true);
+        // Seeing it is not enough: staff also see bookings of their own at other branches.
+        await _access.EnsureStaffAtAsync(booking.VenueId);
         RowVersion.Ensure(booking.Version, expectedVersion);
         EnsureCanMove(booking, BookingStatus.NoShow);
         if (DateTime.UtcNow < booking.StartAt) throw Errors.NoShowTooEarly();
 
         booking.Status = BookingStatus.NoShow;
+        _audit.Record(booking, booking.Id, AuditAction.StatusChanged);
+        await _db.SaveChangesAsync();
+        return await GetAsync(id);
+    }
+
+    // Recorded by mistake: as it was before, so it can be checked in while its time lasts. Its time was
+    // never given away, so nothing can be in the way.
+    public async Task<BookingResponse> UndoNoShowAsync(Guid id, uint expectedVersion)
+    {
+        var booking = await LoadVisibleAsync(id, tracking: true);
+        await _access.EnsureStaffAtAsync(booking.VenueId);
+        RowVersion.Ensure(booking.Version, expectedVersion);
+        if (booking.Status != BookingStatus.NoShow) throw Errors.InvalidStatusTransition(booking.Status, BookingStatus.Confirmed);
+
+        booking.Status = BookingStatus.Confirmed;
         _audit.Record(booking, booking.Id, AuditAction.StatusChanged);
         await _db.SaveChangesAsync();
         return await GetAsync(id);

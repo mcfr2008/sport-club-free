@@ -45,6 +45,7 @@ ADMIN ของสาขาตั้งรหัสผ่าน เปลี่�
 | GET | `/bookings/{id}/check-in-qr` | เจ้าของรายการ/พนักงาน | สร้าง QR สำหรับเช็กอิน |
 | POST | `/check-ins` | STAFF/ADMIN | บันทึกการเช็กอินด้วยรหัสจาก QR |
 | POST | `/bookings/{id}/no-show` | STAFF/ADMIN | บันทึก no-show |
+| POST | `/bookings/{id}/undo-no-show` | STAFF/ADMIN | ยกเลิก no-show ที่บันทึกผิด (ใช้ `If-Match`) |
 | GET | `/calendar` | STAFF/ADMIN | ปฏิทินการจองและการปิดสนาม |
 | POST, DELETE | `/fields/{id}/blocks`, `/blocks/{slotId}` | ADMIN | ปิดช่วงเวลา/ยกเลิกการปิด |
 
@@ -55,7 +56,7 @@ ADMIN ของสาขาตั้งรหัสผ่าน เปลี่�
 | POST | `/bookings/{id}/payments/cash` | STAFF/ADMIN | บันทึกเงินสดที่รับ |
 | GET | `/bookings/{id}/payments`, `/payments/{id}` | เจ้าของรายการ/พนักงาน | ดูประวัติการรับเงินและคืนเงิน |
 | POST | `/payments/{id}/refunds` | ADMIN | บันทึกการคืนเงินที่อนุมัติ |
-| POST | `/refunds/{id}/complete` | STAFF/ADMIN | ยืนยันว่าคืนเงินสดแล้ว |
+| POST | `/refunds/{id}/complete` | STAFF/ADMIN | ยืนยันว่าคืนเงินสดแล้ว (ต้องไม่ใช่คนที่ทำรายการคืน ยกเว้น OWNER; `403 REFUND_SELF_COMPLETION`) |
 | GET | `/reports/revenue`, `/reports/utilization` | ADMIN | รายรับและอัตราการใช้งานของสาขา |
 
 ไม่มี endpoint ของ payment gateway, split payment, ใบเสร็จ หรือใบกำกับภาษีในรุ่นนี้

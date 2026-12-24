@@ -1,5 +1,5 @@
 import { openCashRegister } from './cashRegister.js';
-import { cancelBooking, cancelReason, CANCEL_REASONS, checkIn, getCancelPreview, markNoShow, owed, receiveCash } from '../services/booking/index.js';
+import { cancelBooking, cancelReason, CANCEL_REASONS, checkIn, getCancelPreview, markNoShow, owed, receiveCash, undoNoShow } from '../services/booking/index.js';
 import { t } from '../services/i18n/index.js';
 import { formatMoney } from '../services/time/index.js';
 import { openActionModal } from './actionModal.js';
@@ -40,6 +40,20 @@ export async function doNoShow(booking) {
     run: () => markNoShow(booking.id, booking.version),
   });
   return result === null ? null : t('booking.noShowDone', { no: booking.bookingNo });
+}
+
+// A no-show recorded by mistake.
+export async function doUndoNoShow(booking) {
+  const result = await openActionModal({
+    title: t('booking.undoNoShowTitle', { no: booking.bookingNo }),
+    bodyTemplateId: 'tpl-no-show-body',
+    submitLabel: t('booking.undoNoShow'),
+    prepare: (body) => {
+      field(body, 'text').textContent = t('booking.undoNoShowText');
+    },
+    run: () => undoNoShow(booking.id, booking.version),
+  });
+  return result === null ? null : t('booking.undoNoShowDone', { no: booking.bookingNo });
 }
 
 export async function doCancel(booking) {

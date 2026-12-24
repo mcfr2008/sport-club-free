@@ -1,5 +1,5 @@
 """Cash-at-venue collection and manual cash refunds."""
-from lib import Venue, book, call, if_match, new_user, weekday_ahead
+from lib import Venue, book, call, if_match, new_user, rand, weekday_ahead
 
 NAME = "payments"
 
@@ -43,3 +43,27 @@ def run(s, admin):
                          headers=if_match(pending["version"]))
         s.check("staff records that cash was returned",
                 completed.status == 200 and completed["status"] == "SUCCEEDED", completed.body)
+
+    two_people(s, admin, venue, day)
+
+
+def two_people(s, owner, venue, day):
+    """Who asked for a refund can't also say the cash was handed back."""
+    def work_token(role):
+        name = f"u_{rand()}"
+        r = call("POST", "/users", {"username": name, "password": "password123", "displayName": name,
+                                    "roles": [role], "venueIds": [venue.id]}, owner)
+        assert r.status in (200, 201), r.body
+        return call("POST", "/auth/login", {"login": name, "password": "password123"})["accessToken"]
+
+    manager, staff = work_token("ADMIN"), work_token("STAFF")
+    booking = book(new_user().token, venue["F5"], day, 22)
+    payment = call("POST", f"/bookings/{booking['id']}/payments/cash", {"amount": booking["totalAmount"]}, staff)
+    refund = call("POST", f"/payments/{payment['id']}/refunds", {"amount": 100}, manager)
+    assert refund.status in (200, 201), refund.body
+    path, version = f"/refunds/{refund['id']}/complete", if_match(refund["version"])
+    r = call("POST", path, token=manager, headers=version)
+    s.check("who asked for a refund can't confirm it: 403", r.status == 403 and r.code == "REFUND_SELF_COMPLETION", r.body)
+    r = call("POST", path, token=staff, headers=version)
+    s.check("someone else confirms it", r.status == 200 and r["status"] == "SUCCEEDED", r.body)
+
