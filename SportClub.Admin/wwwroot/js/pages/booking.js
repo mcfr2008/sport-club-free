@@ -1,8 +1,8 @@
-import { doCancel, doCash, doCheckIn, doNoShow } from '../components/bookingActions.js';
+import { doCancel, doCash, doCheckIn, doNoShow, doUndoNoShow } from '../components/bookingActions.js';
 import { field, fromTemplate, setText } from '../components/template.js';
 import { requireStaff } from '../services/auth/index.js';
 import {
-  bookingStatus, canCancel, canCheckIn, canMarkNoShow, canReschedule, canTakeCash, cancelReason, getBooking, getBookingPayments, owed,
+  bookingStatus, canCancel, canCheckIn, canMarkNoShow, canReschedule, canTakeCash, canUndoNoShow, cancelReason, getBooking, getBookingPayments, owed,
 } from '../services/booking/index.js';
 import { errorMessage } from '../services/errors/index.js';
 import { takeFlash } from '../services/flash.js';
@@ -79,7 +79,7 @@ function draw(payments) {
   document.getElementById('booking-payments-empty').classList.toggle('d-none', payments.length > 0);
 
   const actions = {
-    'check-in': canCheckIn(booking), cash: canTakeCash(booking), reschedule: canReschedule(booking), 'no-show': canMarkNoShow(booking), cancel: canCancel(booking),
+    'check-in': canCheckIn(booking), cash: canTakeCash(booking), reschedule: canReschedule(booking), 'no-show': canMarkNoShow(booking), 'undo-no-show': canUndoNoShow(booking), cancel: canCancel(booking),
   };
   document.querySelector('[data-action="reschedule"]').href = `/Bookings/Create?reschedule=${encodeURIComponent(booking.id)}`;
   for (const [name, allowed] of Object.entries(actions)) document.querySelector(`[data-action="${name}"]`).hidden = !allowed;
@@ -92,7 +92,7 @@ async function load() {
 }
 
 // (Moving opens the new booking page: a link, not an action here.)
-for (const [name, act] of Object.entries({ 'check-in': doCheckIn, cash: doCash, 'no-show': doNoShow, cancel: doCancel })) {
+for (const [name, act] of Object.entries({ 'check-in': doCheckIn, cash: doCash, 'no-show': doNoShow, 'undo-no-show': doUndoNoShow, cancel: doCancel })) {
   const button = document.querySelector(`[data-action="${name}"]`);
   button.addEventListener('click', async () => {
     button.disabled = true;

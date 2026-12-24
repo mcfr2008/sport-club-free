@@ -55,7 +55,7 @@ public static class Errors
         CheckInTooLateDef, NoShowTooEarlyDef, ReportRangeInvalidDef, CalendarRangeInvalidDef, BlockTooLongDef,
         LogoInvalidDef, BrandColorInvalidDef,
         NothingToPayDef, PaymentNotAcceptedDef, AmountExceedsBalanceDef, PaymentNotRefundableDef,
-        RefundExceedsPaymentDef, RefundNotCompletableDef,
+        RefundExceedsPaymentDef, RefundNotCompletableDef, RefundSelfCompletionDef,
         IdempotencyKeyInvalidDef, IdempotencyKeyReusedDef, IdempotencyInProgressDef
     ];
     public static IReadOnlyList<ErrorDefinition> All => Catalog.Value;
@@ -367,6 +367,9 @@ public static class Errors
         "At most {refundable} of this payment can still be refunded.", "คืนเงินจากรายการนี้ได้อีกไม่เกิน {refundable}");
     public static readonly ErrorDefinition RefundNotCompletableDef = new("REFUND_NOT_COMPLETABLE", Conflict,
         "Only a pending cash refund can be marked as handed back.", "บันทึกว่าคืนเงินแล้วได้เฉพาะการคืนเงินสดที่ยังรอคืน");
+    public static readonly ErrorDefinition RefundSelfCompletionDef = new("REFUND_SELF_COMPLETION", StatusCodes.Status403Forbidden,
+        "Someone else has to confirm the money was paid back: you asked for this refund.",
+        "ต้องให้คนอื่นยืนยันว่าคืนเงินแล้ว เพราะคุณเป็นคนทำรายการคืนเงินนี้");
     public static readonly ErrorDefinition WebhookSignatureInvalidDef = new("WEBHOOK_SIGNATURE_INVALID", StatusCodes.Status401Unauthorized,
         "The callback's signature is not valid.", "ลายเซ็นของ callback ไม่ถูกต้อง");
     public static readonly ErrorDefinition WebhookPayloadInvalidDef = new("WEBHOOK_PAYLOAD_INVALID", BadRequest,
@@ -517,6 +520,7 @@ public static class Errors
     public static ApiException RefundExceedsPayment(decimal refundable) =>
         Create(RefundExceedsPaymentDef, ("refundable", refundable), ("field", "amount"));
     public static ApiException RefundNotCompletable() => Create(RefundNotCompletableDef);
+    public static ApiException RefundSelfCompletion() => Create(RefundSelfCompletionDef);
     public static ApiException WebhookSignatureInvalid() => Create(WebhookSignatureInvalidDef);
     public static ApiException WebhookPayloadInvalid() => Create(WebhookPayloadInvalidDef);
     public static ApiException IdempotencyKeyInvalid(int maxLength) => Create(IdempotencyKeyInvalidDef, ("maxLength", maxLength));

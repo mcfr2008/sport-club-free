@@ -110,6 +110,9 @@ public class PaymentService(
         var booking = await db.Bookings.FirstAsync(b => b.Id == payment.BookingId);
         await access.EnsureStaffAtAsync(booking.VenueId);
         if (refund.Status != RefundStatus.Pending) throw Errors.RefundNotCompletable();
+        // Two people for money out of the till: cash taken, a cancel and "paid back" by one pair of
+        // hands would leave nothing to check. An owner answers to no one, so may do both.
+        if (refund.RequestedBy == caller.Id && !caller.IsOwner) throw Errors.RefundSelfCompletion();
 
         var now = DateTime.UtcNow;
         await using var transaction = await db.Database.BeginTransactionAsync();

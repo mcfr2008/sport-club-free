@@ -6,11 +6,13 @@ namespace SportClub.Domain.Bookings;
 
 // The booking state machine (docs/ERD.md §3.4):
 //   CONFIRMED -> COMPLETED | CANCELLED | NO_SHOW
+//   NO_SHOW -> CONFIRMED (staff recorded it by mistake)
 public static class BookingRules
 {
     private static readonly Dictionary<BookingStatus, BookingStatus[]> Next = new()
     {
         [BookingStatus.Confirmed] = [BookingStatus.Completed, BookingStatus.Cancelled, BookingStatus.NoShow],
+        [BookingStatus.NoShow] = [BookingStatus.Confirmed],
     };
 
     public static bool CanMove(BookingStatus from, BookingStatus to) =>

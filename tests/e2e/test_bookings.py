@@ -1,12 +1,30 @@
 """Core customer and staff booking flow, including conflict protection and QR check-in."""
 from urllib.parse import urlencode
 
-from lib import Venue, book, call, if_match, new_user, rand, span, weekday_ahead
+from lib import Venue, book, call, if_match, new_user, rand, span, weekday_ahead, sql
 
 NAME = "bookings"
 
 
+def undo_no_show(s, admin):
+    """A no-show can only be recorded once the time has started, so the booking is put there directly."""
+    venue = Venue(admin)
+    customer = new_user()
+    booking = book(customer.token, venue["F5"], weekday_ahead(6), 20)
+    assert booking.status == 201, booking.body
+    path = f"/bookings/{booking['id']}"
+    r = call("POST", path + "/undo-no-show", token=admin, headers=if_match(booking["version"]))
+    s.check("only a no-show can be undone: 409", r.status == 409, r.body)
+    sql(f"UPDATE bookings SET status = 'NO_SHOW' WHERE id = '{booking['id']}'")
+    version = call("GET", path, token=admin)["version"]
+    s.check("a customer can't undo it: 403",
+            call("POST", path + "/undo-no-show", token=customer.token, headers=if_match(version)).status == 403)
+    r = call("POST", path + "/undo-no-show", token=admin, headers=if_match(version))
+    s.check("staff undo it: confirmed again", r.status == 200 and r["status"] == "CONFIRMED", r.body)
+
+
 def run(s, admin):
+    undo_no_show(s, admin)
     venue = Venue(admin)
     alice, bob = new_user(), new_user()
     day = weekday_ahead(3)
