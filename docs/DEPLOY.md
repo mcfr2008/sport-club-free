@@ -23,7 +23,9 @@ docker compose -f docker-compose.yml -f docker-compose.server.yml logs --tail=10
 
 ## Backup และอัปเดต
 
-- สำรองฐานข้อมูลและ volume `uploads` เป็นประจำ และเก็บสำเนาไว้นอกเครื่อง
+- สำรองฐานข้อมูลและ volume `uploads` เป็นประจำด้วย `sh deploy/backup.sh` (ตั้ง cron ได้) และเก็บสำเนาไว้นอกเครื่อง
+- สำเนานอกเครื่อง: ติดตั้ง `rclone`, สร้าง remote ชนิด `crypt` แล้วใส่ชื่อใน `BACKUP_REMOTE` ของ `.env`; สคริปต์ไม่ยอมคัดลอกไป remote ที่ไม่เข้ารหัส เก็บรหัสของ crypt ไว้นอกเครื่องด้วย ไม่เช่นนั้นกู้ข้อมูลไม่ได้
+- ตั้ง `BACKUP_PING_URL` เพื่อให้บริการภายนอกเตือนเมื่อการสำรองขาดหาย
 - ก่อนอัปเดตให้สำรองข้อมูล จากนั้นดึง release ที่อนุมัติและ build/start ด้วย Compose
 - ตรวจ log ของ `db-migrate`, API health readiness และหน้าเว็บหลังอัปเดต
 - การ reset ด้วย `docker compose down -v` ลบฐานข้อมูลและโลโก้ทั้งหมด
