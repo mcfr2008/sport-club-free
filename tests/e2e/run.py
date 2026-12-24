@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from lib import Suite, admin_token  # noqa: E402
 
-ORDER = ["bookings", "payments", "public", "web"]
+ORDER = ["bookings", "payments", "public", "users", "web"]
 
 
 def main(names):

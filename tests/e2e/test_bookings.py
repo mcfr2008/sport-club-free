@@ -46,7 +46,7 @@ def run(s, admin):
                      alice.token, if_match(booking["version"]))
     s.check("customer cancellation releases the slot",
             cancelled.status == 200 and cancelled["booking"]["status"] == "CANCELLED", cancelled.body)
-    reopened = book(bob.token, venue["F7A"], day, 20)
+    reopened = book(new_user("carol").token, venue["F7A"], day, 20)
     s.check("a cancelled booking's slot can be booked again", reopened.status == 201, reopened.body)
 
     moved_source = book(alice.token, venue["F7B"], day, 22)

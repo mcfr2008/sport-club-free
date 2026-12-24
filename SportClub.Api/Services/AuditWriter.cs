@@ -12,7 +12,9 @@ namespace SportClub.Api.Services;
 // same transaction as them, so a change is never there without its log line or the other way round.
 public class AuditWriter
 {
-    private static readonly HashSet<string> Skipped = ["Version", "CreatedAt", "UpdatedAt"];
+    private static readonly HashSet<string> Skipped = ["Version", "CreatedAt", "UpdatedAt", "PasswordHash"];
+    // The log can't be edited, so it keeps no personal data of an account: the entity id says who.
+    private static readonly HashSet<string> SkippedOfUser = ["Username", "DisplayName", "Phone", "Email", "AvatarSeed"];
 
     private readonly SportClubDbContext _db;
     private readonly CurrentUser _caller;
@@ -28,6 +30,7 @@ public class AuditWriter
         var entry = _db.Entry(entity);
         var changes = entry.Properties
             .Where(p => !Skipped.Contains(p.Metadata.Name))
+            .Where(p => entity is not User || !SkippedOfUser.Contains(p.Metadata.Name))
             .Where(p => entry.State == EntityState.Added || p.IsModified && !Equals(p.OriginalValue, p.CurrentValue))
             .ToDictionary(
                 p => JsonNamingPolicy.CamelCase.ConvertName(p.Metadata.Name),

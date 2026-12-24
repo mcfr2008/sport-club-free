@@ -16,12 +16,15 @@ public class UserService : IUserService
     private readonly IPasswordHasher<User> _hasher;
     private readonly LoginLockout _lockout;
     private readonly VenueAccess _access;
+    private readonly AuditWriter _audit;
 
     // Roles of people who work at venues (A65).
     private static readonly List<Role> WorkRoles = [Role.Staff, Role.Admin];
 
-    public UserService(SportClubDbContext db, CurrentUser caller, IPasswordHasher<User> hasher, LoginLockout lockout, VenueAccess access)
+    public UserService(SportClubDbContext db, CurrentUser caller, IPasswordHasher<User> hasher, LoginLockout lockout, VenueAccess access,
+        AuditWriter audit)
     {
+        _audit = audit;
         _access = access;
         _db = db;
         _caller = caller;
@@ -83,14 +86,18 @@ public class UserService : IUserService
 
         var now = DateTime.UtcNow;
         _db.UserVenues.RemoveRange(user.Venues.Where(v => !wanted.Contains(v.VenueId)));
+        var before = Names(user.Venues.Select(v => v.VenueId).Order());
         foreach (var venueId in wanted.Where(v => user.Venues.All(existing => existing.VenueId != v)))
         {
             user.Venues.Add(new UserVenue { UserId = id, VenueId = venueId, GrantedBy = _caller.Id, CreatedAt = now });
         }
         user.UpdatedAt = now;
+        _audit.Record(user, user.Id, AuditAction.Updated, $"venues: {before} -> {Names(wanted.Order())}");
         await _db.SaveChangesAsync();
         return ToResponse(await LoadAsync(id));
     }
+
+    private static string Names<T>(IEnumerable<T> items) => string.Join(",", items);
 
     // Venues that exist, and (an admin of a branch) their own.
     private async Task EnsureVenuesAsync(List<Guid> venues, List<Guid>? mine)
@@ -100,20 +107,23 @@ public class UserService : IUserService
     }
 
     // An owner manages everyone. An admin of a branch: not an owner, and someone of their venues
-    // or of none (a customer, someone new); anyone else is "not found".
-    private async Task<User> LoadManagedAsync(Guid id)
+    // or of none (a customer, someone new); anyone else is "not found". Changing the account itself
+    // (password, roles, closing it) reaches every venue of that person, so it takes all of them to be
+    // the admin's: a shared colleague's password would otherwise open the other branch.
+    private async Task<User> LoadManagedAsync(Guid id, bool account = false)
     {
         var user = await LoadAsync(id);
         if (_access.IsOwner) return user;
         if (user.Roles.Any(r => r.Role == Role.Owner)) throw Errors.OwnerOnly();
         var mine = await _access.VenueIdsAsync() ?? new HashSet<Guid>();
         if (user.Venues.Count > 0 && !user.Venues.Any(v => mine.Contains(v.VenueId))) throw CommonErrors.NotFound("User");
+        if (account && !user.Venues.All(v => mine.Contains(v.VenueId))) throw Errors.VenueNotAssigned();
         return user;
     }
 
     public async Task<UserResponse> SetRolesAsync(Guid id, SetRolesRequest request, uint expectedVersion)
     {
-        var user = await LoadManagedAsync(id);
+        var user = await LoadManagedAsync(id, account: true);
         RowVersion.Ensure(user.Version, expectedVersion);
 
         var roles = request.Roles.Distinct().ToList();
@@ -138,6 +148,7 @@ public class UserService : IUserService
         // The roles are rows of their own; touching the user moves its version, so a second
         // admin editing from the old version gets VERSION_MISMATCH instead of a silent overwrite.
         user.UpdatedAt = now;
+        _audit.Record(user, user.Id, AuditAction.Updated, $"roles: {Names(had.Order().Select(Roles.Name))} -> {Names(roles.Order().Select(Roles.Name))}");
         await _db.SaveChangesAsync();
 
         return ToResponse(await LoadAsync(id));
@@ -146,10 +157,11 @@ public class UserService : IUserService
     public async Task DeactivateAsync(Guid id)
     {
         if (id == _caller.Id) throw Errors.CannotChangeOwnAdmin();
-        var user = await LoadManagedAsync(id);
+        var user = await LoadManagedAsync(id, account: true);
         if (!user.IsActive) return;
 
         user.IsActive = false;
+        _audit.Record(user, user.Id, AuditAction.StatusChanged);
         await RevokeRefreshTokensAsync(_db, id, DateTime.UtcNow);
         await _db.SaveChangesAsync();
     }
@@ -157,10 +169,11 @@ public class UserService : IUserService
     // Opens a closed account again (A31); one already open stays as it is.
     public async Task<UserResponse> ActivateAsync(Guid id)
     {
-        var user = await LoadManagedAsync(id);
+        var user = await LoadManagedAsync(id, account: true);
         if (!user.IsActive)
         {
             user.IsActive = true;
+            _audit.Record(user, user.Id, AuditAction.StatusChanged);
             await _db.SaveChangesAsync();
         }
         return ToResponse(await LoadAsync(id));
@@ -171,7 +184,7 @@ public class UserService : IUserService
     public async Task<UserResponse> SetPasswordAsync(Guid id, SetPasswordRequest request, uint expectedVersion)
     {
         if (id == _caller.Id) throw Errors.OwnPassword();
-        var user = await LoadManagedAsync(id);
+        var user = await LoadManagedAsync(id, account: true);
         await ResetPasswordAsync(user, request.NewPassword, expectedVersion);
         return ToResponse(await LoadAsync(id));
     }
@@ -196,6 +209,8 @@ public class UserService : IUserService
         RowVersion.Ensure(user.Version, expectedVersion);
         user.PasswordHash = _hasher.HashPassword(user, newPassword);
         await RevokeRefreshTokensAsync(_db, user.Id, DateTime.UtcNow);
+        // The hash itself stays out of the log (AuditWriter); who set it is what matters.
+        _audit.Record(user, user.Id, AuditAction.Updated, "password set");
         await _db.SaveChangesAsync();
         _lockout.Clear(user.Id);
     }
@@ -226,6 +241,8 @@ public class UserService : IUserService
         user.Venues = (venueIds ?? []).Select(v => new UserVenue { UserId = user.Id, VenueId = v, GrantedBy = grantedBy, CreatedAt = now }).ToList();
 
         _db.Users.Add(user);
+        // Made by someone else (not signing up): who gave it what.
+        if (grantedBy != null) _audit.Record(user, user.Id, AuditAction.Created, $"roles: {Names(roles.Order().Select(Roles.Name))}");
         await SaveUniqueAsync(_db, username);
         return user;
     }
