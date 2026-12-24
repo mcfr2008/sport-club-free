@@ -169,6 +169,12 @@
     "PAY_AT_VENUE": "จ่ายที่สนาม"
   },
   "payment": {
+    "pendingRefund": "รอคืน {amount}",
+    "needsOther": "ต้องให้คนอื่นยืนยัน",
+    "confirmRefund": "ยืนยันว่าคืนเงินแล้ว",
+    "confirmRefundTitle": "คืนเงินของการจอง {no}",
+    "confirmRefundText": "ยืนยันเมื่อส่งเงินสด {amount} บาทให้ลูกค้าแล้ว",
+    "confirmRefundDone": "บันทึกว่าคืนเงิน {amount} บาทแล้ว",
     "no": "เลขที่",
     "method": "ช่องทาง",
     "status": "สถานะ",

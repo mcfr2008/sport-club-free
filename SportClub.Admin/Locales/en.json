@@ -170,6 +170,12 @@
     "PAY_AT_VENUE": "At the venue"
   },
   "payment": {
+    "pendingRefund": "{amount} to pay back",
+    "needsOther": "Someone else has to confirm",
+    "confirmRefund": "Confirm paid back",
+    "confirmRefundTitle": "Refund of {no}",
+    "confirmRefundText": "Confirm once {amount} THB in cash has been handed to the customer.",
+    "confirmRefundDone": "{amount} THB recorded as paid back.",
     "no": "Number",
     "method": "Method",
     "status": "Status",

@@ -62,6 +62,9 @@ def two_people(s, owner, venue, day):
     refund = call("POST", f"/payments/{payment['id']}/refunds", {"amount": 100}, manager)
     assert refund.status in (200, 201), refund.body
     path, version = f"/refunds/{refund['id']}/complete", if_match(refund["version"])
+    def listed(token):
+        return call("GET", f"/bookings/{booking['id']}/payments", token=token)[0]["refunds"][0]["requestedByMe"]
+    s.check("the list says who asked: the manager, not the staff", listed(manager) is True and listed(staff) is False)
     r = call("POST", path, token=manager, headers=version)
     s.check("who asked for a refund can't confirm it: 403", r.status == 403 and r.code == "REFUND_SELF_COMPLETION", r.body)
     r = call("POST", path, token=staff, headers=version)

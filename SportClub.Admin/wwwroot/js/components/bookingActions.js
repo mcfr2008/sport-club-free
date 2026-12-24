@@ -1,5 +1,5 @@
 import { openCashRegister } from './cashRegister.js';
-import { cancelBooking, cancelReason, CANCEL_REASONS, checkIn, getCancelPreview, markNoShow, owed, receiveCash, undoNoShow } from '../services/booking/index.js';
+import { cancelBooking, cancelReason, CANCEL_REASONS, checkIn, completeRefund, getCancelPreview, markNoShow, owed, receiveCash, undoNoShow } from '../services/booking/index.js';
 import { t } from '../services/i18n/index.js';
 import { formatMoney } from '../services/time/index.js';
 import { openActionModal } from './actionModal.js';
@@ -54,6 +54,20 @@ export async function doUndoNoShow(booking) {
     run: () => undoNoShow(booking.id, booking.version),
   });
   return result === null ? null : t('booking.undoNoShowDone', { no: booking.bookingNo });
+}
+
+export async function doCompleteRefund(booking, refund) {
+  const amount = formatMoney(refund.amount);
+  const result = await openActionModal({
+    title: t('payment.confirmRefundTitle', { no: booking.bookingNo }),
+    bodyTemplateId: 'tpl-no-show-body',
+    submitLabel: t('payment.confirmRefund'),
+    prepare: (body) => {
+      field(body, 'text').textContent = t('payment.confirmRefundText', { amount });
+    },
+    run: () => completeRefund(refund.id, refund.version),
+  });
+  return result === null ? null : t('payment.confirmRefundDone', { amount });
 }
 
 export async function doCancel(booking) {
